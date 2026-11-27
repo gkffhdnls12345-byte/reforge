@@ -917,6 +917,12 @@ button:focus-visible,
 
 .codex-blade.sword-rig { filter: none; }
 
+.codex-blade .back,
+.codex-blade .aura-glow,
+.codex-blade .rays {
+  display: none;
+}
+
 .codex-blade.sword-rig svg {
   width: 76px;
   height: 152px;
