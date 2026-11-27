@@ -513,19 +513,20 @@ function actBuy(id) {
 }
 
 function paintCodex(view = getView(state)) {
-  els.codexList.innerHTML = view.codex.map((entry) => entry.known
-    ? `<article class="entry" data-known="true">
-        <div class="codex-blade" data-stage="${entry.index}"></div>
-        <h3>${escapeHtml(entry.name)}</h3>
-        <p>${entry.stageLabel}</p>
-        <p>${escapeHtml(entry.epithet)}</p>
-      </article>`
-    : `<article class="entry" data-known="false">
-        <div class="unknown">???</div>
-        <h3>???</h3>
-        <p>${entry.stageLabel}</p>
-        <p>${escapeHtml(entry.epithet)}</p>
-      </article>`).join("");
+  els.codexList.innerHTML = view.codex.map((entry) => {
+    const figure = entry.known
+      ? `<div class="codex-blade" data-stage="${entry.index}"></div>`
+      : `<div class="unknown">???</div>`;
+    const name = entry.known ? escapeHtml(entry.name) : "???";
+    return `<article class="entry" data-known="${entry.known ? "true" : "false"}">
+        ${figure}
+        <div class="codex-copy">
+          <h3>${name}</h3>
+          <p>${entry.stageLabel}</p>
+          <p>${escapeHtml(entry.epithet)}</p>
+        </div>
+      </article>`;
+  }).join("");
   els.codexList.querySelectorAll(".codex-blade").forEach((node) => {
     paintSword(node, Number(node.dataset.stage), 5);
   });

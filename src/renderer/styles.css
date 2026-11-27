@@ -851,7 +851,7 @@ button:focus-visible,
 
 .held-blade { width: 72px; height: 128px; }
 .hung { width: 108px; height: 210px; margin: 6px auto 0; transform: rotate(180deg); }
-.codex-blade { width: 100%; height: 190px; }
+.codex-blade { width: 100%; height: 176px; }
 
 .held-blade.sword-rig,
 .hung.sword-rig,
@@ -896,23 +896,50 @@ button:focus-visible,
 
 .entry {
   min-width: 0;
-  padding: 8px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 10px 14px;
   background: rgba(16, 13, 11, 0.92);
   border: 1px solid rgba(226, 182, 87, 0.18);
   text-align: center;
 }
 
 .entry[data-known="false"] { border-style: dashed; }
+
+.entry .codex-blade,
 .entry .unknown {
-  height: 190px;
+  overflow: hidden;
   display: grid;
   place-items: center;
+  background: rgba(255, 244, 220, 0.03);
+}
+
+.codex-blade.sword-rig { filter: none; }
+
+.codex-blade.sword-rig svg {
+  width: 76px;
+  height: 152px;
+  overflow: hidden;
+}
+
+.entry .unknown {
+  height: 176px;
   font-family: var(--serif);
   font-size: 40px;
   color: rgba(226, 182, 87, 0.38);
 }
-.entry h3 { margin: 8px 0 0; font-size: 15px; }
-.entry p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+.codex-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(226, 182, 87, 0.22);
+}
+
+.entry h3 { margin: 0; font-size: 15px; line-height: 1.35; }
+.entry p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 
 @media (max-width: 1100px) {
   .armory { grid-template-columns: repeat(4, minmax(108px, 1fr)); }
