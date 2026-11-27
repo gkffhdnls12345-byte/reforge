@@ -98,6 +98,11 @@ export function createAudio() {
         tone({ freq, dur: 0.28, gain: 0.05, delay: index * 0.08 });
       });
     },
+    leap() {
+      [523, 659, 784, 1046, 1318].forEach((freq, index) => {
+        tone({ freq, dur: 0.32, gain: 0.055, delay: index * 0.07 });
+      });
+    },
     sell() {
       tone({ freq: 988, dur: 0.08, type: "square", gain: 0.03 });
       tone({ freq: 1318, dur: 0.12, type: "square", gain: 0.025, delay: 0.07 });

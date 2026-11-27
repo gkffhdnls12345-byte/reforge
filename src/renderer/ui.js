@@ -47,6 +47,7 @@ const els = {
   epithet: $("epithet"),
   pips: $("pips"),
   next: $("next"),
+  greatLine: $("great-line"),
   odds: $("odds"),
   oddSuccess: $("odd-success"),
   oddFail: $("odd-fail"),
@@ -156,6 +157,8 @@ function render() {
   els.plus.textContent = `+${view.enhance}`;
   els.epithet.textContent = view.epithet;
   els.next.textContent = view.nextLabel;
+  els.greatLine.hidden = !view.showGreat;
+  els.greatLine.textContent = view.greatText;
   els.note.textContent = view.note;
   els.danger.textContent = view.dangerText;
   els.danger.classList.toggle("is-hot", !view.isMaxed && view.odds.destroy >= 0.2);
@@ -328,6 +331,9 @@ async function present(event) {
     } else if (event.type === "fail") {
       audio.fail();
       sword.play("fail");
+    } else if (event.type === "great") {
+      audio.leap();
+      sword.play("great");
     } else if (event.type === "evolve") {
       audio.evolve();
       sword.play("evolve");
@@ -348,7 +354,7 @@ async function present(event) {
       els.ceremonyTitle.textContent = event.ceremony.title;
       els.ceremonySub.textContent = event.ceremony.sub;
       syncLocks();
-      await hold(event.type === "evolve" ? 2400 : 2100);
+      await hold(event.type === "great" ? 2800 : event.type === "evolve" ? 2400 : 2100);
     } else {
       await hold(event.type === "guarded" ? 900 : 720);
     }

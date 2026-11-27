@@ -73,7 +73,7 @@ export function createParticles(canvas) {
   }
 
   function burst(kind) {
-    const count = kind === "destroy" || kind === "evolve" ? 36 : 18;
+    const count = kind === "great" ? 64 : kind === "destroy" || kind === "evolve" ? 36 : 18;
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
       const speed = 40 + Math.random() * 90;
@@ -86,7 +86,7 @@ export function createParticles(canvas) {
         age: 0,
         size: 1.6 + Math.random() * 2.2,
         square: kind === "fail",
-        prism: kind === "evolve",
+        prism: kind === "evolve" || kind === "great",
         hue: Math.random() * 360,
         burst: true,
       });

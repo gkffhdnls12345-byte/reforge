@@ -30,6 +30,11 @@ import { STAGE_COUNT, MAX_ENHANCE } from "./stages.js";
 export const BLESSING_PER_LEVEL = 0.02;
 /** 안정 룬 1레벨당 파괴 확률 감소. 줄어든 몫은 실패가 된다. */
 export const STABILITY_PER_LEVEL = 0.025;
+/**
+ * 도약의 룬 1레벨당 대성공 확률.
+ * 성공·실패·파괴와 따로 굴린다. +5에서 진화에 성공했을 때만 본다.
+ */
+export const GREAT_PER_LEVEL = 0.04;
 
 const BP = 10000;
 const BLESSING_BP = Math.round(BLESSING_PER_LEVEL * BP);
@@ -150,6 +155,26 @@ export function rollOutcome(odds, rng) {
   if (r < odds.success) return "success";
   if (r < odds.success + odds.destroy) return "destroy";
   return "fail";
+}
+
+/** 도약의 룬이 만드는 대성공 확률. 0~1. */
+export function greatChance(level) {
+  const steps = Math.max(0, level | 0);
+  return Math.min(1, steps * GREAT_PER_LEVEL);
+}
+
+/** 지금 단계에서 대성공이 나면 도착할 단계가 있는지. 끝에서 두 번째 이하는 건너뛸 곳이 없다. */
+export function canLeap(stage) {
+  return stage + 2 < STAGE_COUNT;
+}
+
+/**
+ * 진화에 성공한 뒤의 대성공 판정.
+ * 확률이 0이면 난수를 뽑지 않는다. 룬이 없을 때 기존 판정이 흔들리지 않게.
+ */
+export function rollGreat(chance, rng) {
+  if (!(chance > 0)) return false;
+  return rng() < chance;
 }
 
 /** 화면 표시용. 소수 1자리까지 반올림한 퍼센트. 셋의 합이 100이 되게 실패를 맞춘다. */

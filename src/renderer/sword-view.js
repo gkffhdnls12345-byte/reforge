@@ -277,11 +277,11 @@ export function createSwordView(root) {
   }
 
   function play(kind) {
-    root.classList.remove("strike", "success", "fail", "destroy", "guard", "evolve", "sell");
+    root.classList.remove("strike", "success", "fail", "destroy", "guard", "evolve", "great", "sell");
     void root.offsetWidth;
     root.classList.add(kind);
     window.clearTimeout(clearTimer);
-    const life = kind === "destroy" || kind === "evolve" ? 1400 : 720;
+    const life = kind === "destroy" || kind === "evolve" || kind === "great" ? 1400 : 720;
     clearTimer = window.setTimeout(() => root.classList.remove(kind), life);
   }
 

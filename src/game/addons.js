@@ -10,7 +10,7 @@
  * 설명 문구와 실제 계산이 어긋나지 않게 한다.
  */
 
-import { BLESSING_PER_LEVEL, STABILITY_PER_LEVEL } from "./probability.js";
+import { BLESSING_PER_LEVEL, GREAT_PER_LEVEL, STABILITY_PER_LEVEL } from "./probability.js";
 import { MERCHANT_BONUS_PER_LEVEL, SMITH_DISCOUNT_PER_LEVEL } from "./economy.js";
 
 export const ADDONS = [
@@ -45,6 +45,14 @@ export const ADDONS = [
     detail: `판매 가격이 레벨마다 ${MERCHANT_BONUS_PER_LEVEL * 100}% 오른다. 값이 없는 시작 칼에는 적용되지 않는다.`,
     maxLevel: 10,
     costs: [700, 2000, 5500, 15000, 40000, 110000, 300000, 800000, 2100000, 5500000],
+  },
+  {
+    id: "leap",
+    name: "도약의 룬",
+    flavor: "진화의 불꽃이 한 단계를 집어삼킨다.",
+    detail: `+5에서 진화에 성공했을 때만 대성공을 굴린다. 레벨마다 ${GREAT_PER_LEVEL * 100}%. 대성공이면 다음 단계가 아니라 그다음 단계의 +0으로 간다. 건너뛸 단계가 없으면 나오지 않는다.`,
+    maxLevel: 8,
+    costs: [2800, 9000, 24000, 64000, 170000, 450000, 1200000, 3200000],
   },
   {
     id: "smith",
@@ -85,6 +93,8 @@ export function addonEffectText(id, level) {
       return level <= 0 ? "파괴 확률 감소 없음" : `파괴 확률 -${percentLabel(STABILITY_PER_LEVEL * level)}`;
     case "blessing":
       return level <= 0 ? "성공 확률 증가 없음" : `성공 확률 +${percentLabel(BLESSING_PER_LEVEL * level)}`;
+    case "leap":
+      return level <= 0 ? "대성공 없음" : `대성공 ${percentLabel(GREAT_PER_LEVEL * level)}`;
     case "merchant":
       return level <= 0 ? "판매 가격 증가 없음" : `판매 가격 +${percentLabel(MERCHANT_BONUS_PER_LEVEL * level)}`;
     case "smith":

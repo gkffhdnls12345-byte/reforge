@@ -19,10 +19,10 @@
  */
 
 import { STAGES, STAGE_COUNT, MAX_ENHANCE } from "./stages.js";
-import { PROBABILITY_TABLE, getBaseOdds, applyAddons, rollOutcome, displayPercents, formatPercent } from "./probability.js";
+import { PROBABILITY_TABLE, getBaseOdds, applyAddons, rollOutcome, rollGreat, greatChance, canLeap, displayPercents, formatPercent } from "./probability.js";
 import { sellPrice, enhanceCost, baseSellPrice, formatGold, formatGoldExact } from "./economy.js";
 import { ADDONS, addonById, emptyAddonLevels, nextAddonCost, addonEffectText } from "./addons.js";
-import { eunNeun, iGa } from "./korean.js";
+import { eulReul, eunNeun, iGa } from "./korean.js";
 
 export const START_GOLD = 1500;
 export const SAVE_VERSION = 1;
@@ -37,6 +37,7 @@ const STAT_KEYS = [
   "destroys",
   "guarded",
   "evolves",
+  "greats",
   "sold",
   "goldEarned",
   "goldSpent",
@@ -59,6 +60,7 @@ function emptyStats() {
     destroys: 0,
     guarded: 0,
     evolves: 0,
+    greats: 0,
     sold: 0,
     goldEarned: 0,
     goldSpent: 0,
@@ -336,13 +338,38 @@ export function enhance(prev, rng = Math.random) {
   }
 
   // 성공. +5면 진화, 아니면 강화 +1.
+  // 대성공은 진화에 성공한 뒤에만 굴린다. 뜨면 다음이 아니라 다다음 단계로 간다.
   if (fromEnhance >= MAX_ENHANCE) {
-    state.stage = fromStage + 1;
+    const chance = canLeap(fromStage) ? greatChance(state.addons.leap) : 0;
+    const leaped = rollGreat(chance, rng);
+    state.stage = fromStage + (leaped ? 2 : 1);
     state.enhance = 0;
     state.stats.successes += 1;
     state.stats.evolves += 1;
+    if (leaped) state.stats.greats += 1;
     considerBest(state);
     const born = STAGES[state.stage];
+    if (leaped) {
+      const skipped = STAGES[fromStage + 1];
+      const message = `대성공 · ${eulReul(skipped.name)} 건너 ${born.name}`;
+      pushLog(state, "great", message);
+      return {
+        state,
+        event: {
+          type: "great",
+          message,
+          impact: "대성공",
+          ceremony: {
+            kicker: "대성공",
+            title: born.name,
+            sub: `${eulReul(skipped.name)} 건너뛰고, ${iGa(born.name)} 깨어났다. ${born.epithet}.`,
+          },
+          fromStage,
+          toStage: state.stage,
+          cost,
+        },
+      };
+    }
     const message = `진화 · ${born.name}`;
     pushLog(state, "evolve", message);
     return {
@@ -544,12 +571,22 @@ export function getView(state) {
   const shown = displayPercents(odds);
   const reserve = stakeRequired(state);
 
+  const leapReady = !isMaxed && state.enhance >= MAX_ENHANCE && canLeap(state.stage);
+  const leapRate = leapReady ? greatChance(state.addons.leap) : 0;
   let nextLabel = "이 칼은 완성되었다.";
   if (!isMaxed && state.enhance >= MAX_ENHANCE) {
-    nextLabel = `성공하면 진화 · ${STAGES[state.stage + 1].name} +0`;
+    const nextName = STAGES[state.stage + 1].name;
+    nextLabel = leapRate > 0
+      ? `성공하면 ${nextName}. 대성공이면 ${STAGES[state.stage + 2].name}`
+      : `성공하면 진화 · ${nextName} +0`;
   } else if (!isMaxed) {
     nextLabel = `성공하면 ${stageInfo.name} +${state.enhance + 1}`;
   }
+  const greatText = !leapReady
+    ? ""
+    : leapRate > 0
+      ? `대성공 ${formatPercent(leapRate * 100)} · 진화에 성공하면 ${STAGES[state.stage + 2].name} +0`
+      : "대성공 없음 · 도약의 룬을 새기면 한 단계를 건너뛴다";
 
   let note = "";
   if (isMaxed) note = "이 이상의 강화는 없다. 팔거나, 보관함에 두라.";
@@ -591,6 +628,8 @@ export function getView(state) {
     sellLabel: canSell ? "판매하기" : "판매 불가",
     note,
     nextLabel,
+    showGreat: leapReady,
+    greatText,
     odds,
     shown,
     successText: formatPercent(shown.success),
