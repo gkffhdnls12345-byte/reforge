@@ -800,20 +800,26 @@ button:focus-visible,
   object-position: center;
 }
 
-.keeper-figure {
+.keeper-aperture {
   position: absolute;
-  left: 50%;
-  bottom: 18%;
-  width: 62%;
-  height: auto;
-  transform-origin: 50% 96%;
-  animation: keeper-breath 3.8s ease-in-out infinite;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / 18% 18% 0 0;
   pointer-events: none;
 }
 
+.keeper-figure {
+  position: absolute;
+  left: 50%;
+  bottom: -1%;
+  width: 96%;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: keeper-breath 3.8s ease-in-out infinite;
+}
+
 @keyframes keeper-breath {
-  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
-  50% { transform: translateX(-50%) translateY(-7px) rotate(-0.4deg); }
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-6px); }
 }
 
 @media (max-width: 860px) {
