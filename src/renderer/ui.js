@@ -701,6 +701,11 @@ function bind() {
 
   window.addEventListener("keydown", (event) => {
     if (event.repeat) return;
+    if (event.code === "Space" && !els.ceremony.hidden) {
+      event.preventDefault();
+      if (skipHold) skipHold();
+      return;
+    }
     if (event.key === "Escape") {
       if (!els.ceremony.hidden && skipHold) skipHold();
       else if (!els.modal.hidden) closeModal();
