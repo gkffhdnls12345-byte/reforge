@@ -129,15 +129,21 @@
         <div class="room-head">
           <div>
             <h2 id="shop-title">상점</h2>
-            <p>칼을 팔고, 각인을 새긴다.</p>
+            <p>칼을 팔고, 각인과 물건을 산다.</p>
           </div>
           <button type="button" class="text-btn" id="shop-close">대장간으로</button>
         </div>
         <div class="shop-body">
           <div class="shop-counter">
             <section class="shop-sell" id="shop-sell" aria-label="판매"></section>
-            <h3 class="shop-wares-title">각인</h3>
-            <div class="addon-grid" id="addons"></div>
+            <div class="shop-tabs" role="tablist">
+              <button type="button" class="shop-tab on" id="tab-addon" role="tab" aria-selected="true" aria-controls="shop-addon">각인</button>
+              <button type="button" class="shop-tab" id="tab-item" role="tab" aria-selected="false" aria-controls="shop-item">아이템</button>
+            </div>
+            <div id="shop-addon" role="tabpanel">
+              <div class="addon-grid" id="addons"></div>
+            </div>
+            <div id="shop-item" class="item-shelf" role="tabpanel" hidden></div>
           </div>
           <div class="shop-keeper" aria-label="상점 주인"></div>
         </div>

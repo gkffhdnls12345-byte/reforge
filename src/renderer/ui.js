@@ -67,6 +67,10 @@ const els = {
   forge: $("forge"),
   shop: $("shop"),
   shopClose: $("shop-close"),
+  tabAddon: $("tab-addon"),
+  tabItem: $("tab-item"),
+  shopAddon: $("shop-addon"),
+  shopItem: $("shop-item"),
   vault: $("vault"),
   vaultOpen: $("vault-open"),
   vaultCount: $("vault-count"),
@@ -107,6 +111,7 @@ let busy = false;
 let playToken = 0;
 let skipHold = null;
 let modalHandler = null;
+let shopTab = "addon";
 
 function pace(ms) {
   return reduceMotion ? Math.min(140, ms) : ms;
@@ -549,6 +554,17 @@ function openReset() {
   });
 }
 
+function setShopTab(tab) {
+  shopTab = tab === "item" ? "item" : "addon";
+  const items = shopTab === "item";
+  els.shopAddon.hidden = items;
+  els.shopItem.hidden = !items;
+  els.tabAddon.classList.toggle("on", !items);
+  els.tabItem.classList.toggle("on", items);
+  els.tabAddon.setAttribute("aria-selected", items ? "false" : "true");
+  els.tabItem.setAttribute("aria-selected", items ? "true" : "false");
+}
+
 function showRoom(name) {
   const next = name === "forge" ? "forge" : name;
   els.forge.hidden = next !== "forge";
@@ -613,6 +629,8 @@ function bind() {
     if (sold && !sold.disabled) actSellStored(sold.dataset.sellStored);
   });
   els.shopClose.addEventListener("click", closeRooms);
+  els.tabAddon.addEventListener("click", () => setShopTab("addon"));
+  els.tabItem.addEventListener("click", () => setShopTab("item"));
   els.shopSell.addEventListener("click", (event) => {
     if (!event.target.closest("[data-sell]")) return;
     actSell();
