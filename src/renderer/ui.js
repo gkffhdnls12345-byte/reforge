@@ -43,8 +43,6 @@ const els = {
   reset: $("reset"),
   resetGame: $("reset-game"),
   shopSell: $("shop-sell"),
-  keeperWindow: $("keeper-window"),
-  keeperAperture: $("keeper-aperture"),
   greatFx: $("great-fx"),
   watermark: $("watermark"),
   lore: $("lore"),
@@ -610,10 +608,7 @@ function showRoom(name) {
   els.codexOpen.setAttribute("aria-expanded", next === "codex" ? "true" : "false");
   els.settingsOpen.setAttribute("aria-expanded", next === "settings" ? "true" : "false");
   if (next === "codex") paintCodex();
-  if (next === "shop") {
-    els.shopClose.focus();
-    requestAnimationFrame(placeKeeper);
-  }
+  if (next === "shop") els.shopClose.focus();
   if (next === "vault") els.vaultClose.focus();
   if (next === "codex") els.codexClose.focus();
   if (next === "settings") els.settingsClose.focus();
@@ -632,27 +627,6 @@ function toggleRoom(name) {
 
 function closeRooms() {
   showRoom("forge");
-}
-
-/** 창 그림이 칸에 맞게 잘린 뒤에도, 주인을 돌 아치 안에만 둔다. */
-function placeKeeper() {
-  const frame = els.keeperWindow;
-  const hole = els.keeperAperture;
-  if (!frame || !hole || els.shop.hidden) return;
-  const box = frame.getBoundingClientRect();
-  const iw = frame.naturalWidth || 864;
-  const ih = frame.naturalHeight || 1152;
-  if (box.width < 10 || box.height < 10 || iw < 10) return;
-  const scale = Math.max(box.width / iw, box.height / ih);
-  const dw = iw * scale;
-  const dh = ih * scale;
-  const ox = (box.width - dw) / 2;
-  const oy = (box.height - dh) / 2;
-  const arch = { left: 0.30, right: 0.745, top: 0.23, bottom: 0.645 };
-  hole.style.left = `${ox + arch.left * dw}px`;
-  hole.style.top = `${oy + arch.top * dh}px`;
-  hole.style.width = `${(arch.right - arch.left) * dw}px`;
-  hole.style.height = `${(arch.bottom - arch.top) * dh}px`;
 }
 
 function bind() {
@@ -763,8 +737,6 @@ function bind() {
   });
 
   window.addEventListener("beforeunload", persist);
-  window.addEventListener("resize", placeKeeper);
-  els.keeperWindow.addEventListener("load", placeKeeper);
 }
 
 function boot() {
