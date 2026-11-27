@@ -81,9 +81,32 @@ export function createInitialState() {
     stats: emptyStats(),
     log: [],
     vault: [],
+    seen: blankSeen(),
     introSeen: false,
     muted: false,
   };
+}
+
+function blankSeen() {
+  const seen = Array(STAGE_COUNT).fill(false);
+  seen[0] = true;
+  return seen;
+}
+
+function markSeen(state, stage) {
+  if (!Array.isArray(state.seen) || state.seen.length !== STAGE_COUNT) state.seen = blankSeen();
+  if (stage >= 0 && stage < STAGE_COUNT) state.seen[stage] = true;
+}
+
+function isKnown(state, stage) {
+  if (stage < 0 || stage >= STAGE_COUNT) return false;
+  if (stage === state.stage) return true;
+  if (Array.isArray(state.vault) && state.vault.some((item) => item.stage === stage)) return true;
+  return Boolean(state.seen?.[stage]);
+}
+
+function knownName(state, stage) {
+  return isKnown(state, stage) ? STAGES[stage].name : "???";
 }
 
 function isBlankSword(stage, enhance) {
@@ -170,6 +193,17 @@ export function hydrate(raw) {
 
   state.stage = clampInt(raw.stage, 0, STAGE_COUNT - 1);
   state.enhance = clampInt(raw.enhance, 0, MAX_ENHANCE);
+  state.seen = blankSeen();
+  if (Array.isArray(raw.seen)) {
+    raw.seen.forEach((flag, index) => {
+      if (flag) markSeen(state, index);
+    });
+  } else {
+    const best = clampInt(raw.stats && raw.stats.bestStage, 0, STAGE_COUNT - 1);
+    const top = Math.max(best, state.stage);
+    for (let index = 0; index <= top; index += 1) markSeen(state, index);
+  }
+  markSeen(state, state.stage);
   state.gold = clampInt(raw.gold, 0, Number.MAX_SAFE_INTEGER);
   // 예전 세이브에 introSeen이 없으면, 이미 망치를 든 적 있는 기록은 소개를 다시 보지 않는다.
   if (raw.introSeen == null) {
@@ -198,6 +232,7 @@ export function hydrate(raw) {
         enhance,
         charges: Math.min(clampInt(item.charges, 0, 99), state.addons.guard),
       });
+      markSeen(state, stage);
     }
   }
 
@@ -297,6 +332,7 @@ export function enhance(prev, rng = Math.random) {
 
   if (outcome === "destroy") {
     state.stats.destroys += 1;
+    markSeen(state, fromStage);
     const loaned = replaceSword(state);
     const broken = `${eunNeun(fromName)} +${fromEnhance}에서 부서졌다`;
     const message = loaned
@@ -342,16 +378,17 @@ export function enhance(prev, rng = Math.random) {
   if (fromEnhance >= MAX_ENHANCE) {
     const chance = canLeap(fromStage) ? greatChance(state.addons.leap) : 0;
     const leaped = rollGreat(chance, rng);
+    const skippedLabel = knownName(state, fromStage + 1);
     state.stage = fromStage + (leaped ? 2 : 1);
     state.enhance = 0;
+    markSeen(state, state.stage);
     state.stats.successes += 1;
     state.stats.evolves += 1;
     if (leaped) state.stats.greats += 1;
     considerBest(state);
     const born = STAGES[state.stage];
     if (leaped) {
-      const skipped = STAGES[fromStage + 1];
-      const message = `대성공 · ${eulReul(skipped.name)} 건너 ${born.name}`;
+      const message = `대성공 · ${eulReul(skippedLabel)} 건너 ${born.name}`;
       pushLog(state, "great", message);
       return {
         state,
@@ -362,7 +399,7 @@ export function enhance(prev, rng = Math.random) {
           ceremony: {
             kicker: "대성공",
             title: born.name,
-            sub: `${eulReul(skipped.name)} 건너뛰고, ${iGa(born.name)} 깨어났다. ${born.epithet}.`,
+            sub: `${eulReul(skippedLabel)} 건너뛰고, ${iGa(born.name)} 깨어났다. ${born.epithet}.`,
           },
           fromStage,
           toStage: state.stage,
@@ -370,6 +407,7 @@ export function enhance(prev, rng = Math.random) {
         },
       };
     }
+    markSeen(state, state.stage);
     const message = `진화 · ${born.name}`;
     pushLog(state, "evolve", message);
     return {
@@ -416,6 +454,7 @@ export function sell(prev) {
 
   const state = structuredClone(prev);
   const sold = swordLabel(prev.stage, prev.enhance);
+  markSeen(state, prev.stage);
   state.gold += price;
   state.stats.goldEarned += price;
   state.stats.sold += 1;
@@ -489,6 +528,7 @@ export function storeSword(prev) {
 
   const state = structuredClone(prev);
   const kept = swordLabel(state.stage, state.enhance);
+  markSeen(state, state.stage);
   state.vault.push(heldSword(state));
   const loaned = replaceSword(state);
   const message = loaned
@@ -519,6 +559,7 @@ export function takeSword(prev, index) {
   state.stage = picked.stage;
   state.enhance = picked.enhance;
   state.charges = Math.min(picked.charges, state.addons.guard);
+  markSeen(state, state.stage);
   considerBest(state);
   const name = swordLabel(state.stage, state.enhance);
   const message = swapped
@@ -541,6 +582,7 @@ export function sellStored(prev, index) {
 
   const state = structuredClone(prev);
   const sold = swordLabel(item.stage, item.enhance);
+  markSeen(state, item.stage);
   state.vault.splice(slot, 1);
   state.gold += price;
   state.stats.goldEarned += price;
@@ -575,9 +617,10 @@ export function getView(state) {
   const leapRate = leapReady ? greatChance(state.addons.leap) : 0;
   let nextLabel = "이 칼은 완성되었다.";
   if (!isMaxed && state.enhance >= MAX_ENHANCE) {
-    const nextName = STAGES[state.stage + 1].name;
+    const nextName = knownName(state, state.stage + 1);
+    const leapName = canLeap(state.stage) ? knownName(state, state.stage + 2) : "";
     nextLabel = leapRate > 0
-      ? `성공하면 ${nextName}. 대성공이면 ${STAGES[state.stage + 2].name}`
+      ? `성공하면 ${nextName}. 대성공이면 ${leapName}`
       : `성공하면 진화 · ${nextName} +0`;
   } else if (!isMaxed) {
     nextLabel = `성공하면 ${stageInfo.name} +${state.enhance + 1}`;
@@ -585,7 +628,7 @@ export function getView(state) {
   const greatText = !leapReady
     ? ""
     : leapRate > 0
-      ? `대성공 ${formatPercent(leapRate * 100)} · 진화에 성공하면 ${STAGES[state.stage + 2].name} +0`
+      ? `대성공 ${formatPercent(leapRate * 100)} · 진화에 성공하면 ${knownName(state, state.stage + 2)} +0`
       : "대성공 없음 · 도약의 룬을 새기면 한 단계를 건너뛴다";
 
   let note = "";
@@ -690,11 +733,17 @@ export function getView(state) {
         canSell: storedPrice > 0,
       };
     }),
-    ladder: STAGES.map((entry, index) => ({
-      index,
-      name: entry.short,
-      status: index < state.stage ? "done" : index === state.stage ? "now" : "locked",
-    })),
+    codex: STAGES.map((entry, index) => {
+      const known = isKnown(state, index);
+      return {
+        index,
+        known,
+        name: known ? entry.name : "???",
+        epithet: known ? entry.epithet : "아직 이 칼은 깨어 본 적이 없다.",
+        stageLabel: `${index + 1}단계`,
+      };
+    }),
+    knownCount: STAGES.filter((_, index) => isKnown(state, index)).length,
     stats: state.stats,
     bestLabel: `${best.name} +${state.stats.bestEnhance}`,
     log: state.log,

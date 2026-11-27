@@ -135,30 +135,37 @@ ${LATE_BLADES}
   </g>
 </svg>`;
 
+export function paintSword(root, stageIndex, enhance = 0) {
+  const stage = STAGES[stageIndex];
+  if (!stage || !root) return;
+  root.classList.add("sword-rig");
+  if (!root.querySelector("svg")) root.innerHTML = SVG;
+  const svg = root.querySelector("svg");
+  svg.dataset.variant = stage.variant;
+  svg.querySelectorAll(".blade").forEach((node) => {
+    node.classList.toggle("on", node.classList.contains(`blade-${stage.variant}`));
+  });
+  svg.dataset.aura = stage.aura;
+  svg.dataset.enhance = String(enhance);
+  root.style.setProperty("--blade", stage.blade);
+  root.style.setProperty("--blade-dark", stage.bladeDark);
+  root.style.setProperty("--edge", stage.edge);
+  root.style.setProperty("--guard", stage.guard);
+  root.style.setProperty("--grip", stage.grip);
+  root.style.setProperty("--wrap", stage.wrap);
+  root.style.setProperty("--pommel", stage.pommel);
+  root.style.setProperty("--gem", stage.gem);
+  root.style.setProperty("--glow", stage.glow);
+  root.style.setProperty("--enhance-t", String(enhance / 5));
+}
+
 export function createSwordView(root) {
   root.classList.add("sword-rig");
   root.innerHTML = `<div class="sword-float">${SVG}</div>`;
-  const svg = root.querySelector("svg");
   let clearTimer = 0;
 
   function set(view) {
-    const stage = STAGES[view.stage];
-    svg.dataset.variant = stage.variant;
-    svg.querySelectorAll(".blade").forEach((node) => {
-      node.classList.toggle("on", node.classList.contains(`blade-${stage.variant}`));
-    });
-    svg.dataset.aura = stage.aura;
-    svg.dataset.enhance = String(view.enhance);
-    root.style.setProperty("--blade", stage.blade);
-    root.style.setProperty("--blade-dark", stage.bladeDark);
-    root.style.setProperty("--edge", stage.edge);
-    root.style.setProperty("--guard", stage.guard);
-    root.style.setProperty("--grip", stage.grip);
-    root.style.setProperty("--wrap", stage.wrap);
-    root.style.setProperty("--pommel", stage.pommel);
-    root.style.setProperty("--gem", stage.gem);
-    root.style.setProperty("--glow", stage.glow);
-    root.style.setProperty("--enhance-t", String(view.enhance / 5));
+    paintSword(root, view.stage, view.enhance);
   }
 
   function play(kind) {

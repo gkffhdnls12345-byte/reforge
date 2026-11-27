@@ -89,9 +89,9 @@ button:focus-visible,
 }
 
 .top {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   position: relative;
   z-index: 2;
@@ -140,14 +140,24 @@ button:focus-visible,
   color: var(--muted);
   font-size: 13px;
   text-align: right;
+  flex: 1;
 }
 
 .plaque {
-  min-width: 168px;
+  min-width: 148px;
   padding: 8px 14px 7px;
   background: linear-gradient(180deg, #3a2f1d, #221b12);
   border: 1px solid rgba(246, 215, 138, 0.55);
   box-shadow: inset 0 1px 0 rgba(255, 236, 196, 0.25);
+  color: inherit;
+  text-align: left;
+}
+
+.room-plaque strong { font-variant-numeric: tabular-nums; }
+
+.room-plaque[aria-expanded="true"] {
+  border-color: var(--gold-2);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 196, 0.25), 0 0 18px rgba(226, 182, 87, 0.28);
 }
 
 .plaque span {
@@ -182,6 +192,15 @@ button:focus-visible,
 }
 
 .text-btn:hover { color: var(--text); border-color: var(--gold); }
+
+.workspace,
+.room {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+}
 
 .workspace {
   min-height: 0;
@@ -288,82 +307,82 @@ button:focus-visible,
 .sword-rig.evolve { filter: brightness(1.45) drop-shadow(0 0 28px var(--glow)); }
 .sword-rig.great { filter: brightness(1.7) drop-shadow(0 0 36px var(--gold-2)); }
 
-#sword svg {
+.sword-rig svg {
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
-#sword .blade,
-#sword .extra { display: none; }
-#sword .blade.on { display: block; }
+.sword-rig .blade,
+.sword-rig .extra { display: none; }
+.sword-rig .blade.on { display: block; }
 
-#sword svg[data-variant="rust"] .blade-rust,
-#sword svg[data-variant="iron"] .blade-iron,
-#sword svg[data-variant="steel"] .blade-steel,
-#sword svg[data-variant="saber"] .blade-saber,
-#sword svg[data-variant="knight"] .blade-knight,
-#sword svg[data-variant="rapier"] .blade-rapier,
-#sword svg[data-variant="mystic"] .blade-mystic,
-#sword svg[data-variant="ritual"] .blade-ritual,
-#sword svg[data-variant="abyss"] .blade-abyss,
-#sword svg[data-variant="fang"] .blade-fang,
-#sword svg[data-variant="scale"] .blade-scale,
-#sword svg[data-variant="holy"] .blade-holy,
-#sword svg[data-variant="cathedral"] .blade-cathedral,
-#sword svg[data-variant="legend"] .blade-legend,
-#sword svg[data-variant="crown"] .blade-crown,
-#sword svg[data-variant="star"] .blade-star,
-#sword svg[data-variant="storm"] .blade-storm,
-#sword svg[data-variant="mirror"] .blade-mirror,
-#sword svg[data-variant="glass"] .blade-glass,
-#sword svg[data-variant="divine"] .blade-divine { display: block; }
+.sword-rig svg[data-variant="rust"] .blade-rust,
+.sword-rig svg[data-variant="iron"] .blade-iron,
+.sword-rig svg[data-variant="steel"] .blade-steel,
+.sword-rig svg[data-variant="saber"] .blade-saber,
+.sword-rig svg[data-variant="knight"] .blade-knight,
+.sword-rig svg[data-variant="rapier"] .blade-rapier,
+.sword-rig svg[data-variant="mystic"] .blade-mystic,
+.sword-rig svg[data-variant="ritual"] .blade-ritual,
+.sword-rig svg[data-variant="abyss"] .blade-abyss,
+.sword-rig svg[data-variant="fang"] .blade-fang,
+.sword-rig svg[data-variant="scale"] .blade-scale,
+.sword-rig svg[data-variant="holy"] .blade-holy,
+.sword-rig svg[data-variant="cathedral"] .blade-cathedral,
+.sword-rig svg[data-variant="legend"] .blade-legend,
+.sword-rig svg[data-variant="crown"] .blade-crown,
+.sword-rig svg[data-variant="star"] .blade-star,
+.sword-rig svg[data-variant="storm"] .blade-storm,
+.sword-rig svg[data-variant="mirror"] .blade-mirror,
+.sword-rig svg[data-variant="glass"] .blade-glass,
+.sword-rig svg[data-variant="divine"] .blade-divine { display: block; }
 
-#sword svg[data-aura="knight"] .extra-knight,
-#sword svg[data-aura="rune"] .extra-rune,
-#sword svg[data-aura="void"] .extra-void,
-#sword svg[data-aura="flame"] .extra-flame,
-#sword svg[data-aura="dawn"] .extra-dawn,
-#sword svg[data-aura="prism"] .extra-prism { display: block; }
+.sword-rig svg[data-aura="knight"] .extra-knight,
+.sword-rig svg[data-aura="rune"] .extra-rune,
+.sword-rig svg[data-aura="void"] .extra-void,
+.sword-rig svg[data-aura="flame"] .extra-flame,
+.sword-rig svg[data-aura="dawn"] .extra-dawn,
+.sword-rig svg[data-aura="prism"] .extra-prism { display: block; }
 
-#sword .aura-glow { fill: var(--glow); opacity: calc(0.1 + var(--enhance-t, 0) * 0.2); }
-#sword .steel { fill: var(--blade); }
-#sword .ridge { fill: var(--edge); stroke: var(--edge); stroke-width: 2; opacity: calc(0.55 + var(--enhance-t, 0) * 0.45); }
-#sword .fuller,
-#sword .chip { fill: var(--blade-dark); }
-#sword .fuller { opacity: 0.7; }
-#sword .inlay { fill: var(--pommel); }
-#sword .inlay-line { fill: none; stroke: var(--pommel); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-#sword .guard { fill: var(--guard); }
-#sword .grip { fill: var(--grip); }
-#sword .wrap { stroke: var(--wrap); fill: none; stroke-width: 2; }
-#sword .pommel { fill: var(--pommel); }
-#sword .gem { fill: var(--gem); }
-#sword .ring-guard { fill: none; stroke: var(--guard); stroke-width: 6; }
-#sword .rune { fill: var(--gem); opacity: 0; filter: drop-shadow(0 0 4px var(--glow)); }
-#sword svg[data-enhance="1"] .rune:nth-child(-n + 1),
-#sword svg[data-enhance="2"] .rune:nth-child(-n + 2),
-#sword svg[data-enhance="3"] .rune:nth-child(-n + 3),
-#sword svg[data-enhance="4"] .rune:nth-child(-n + 4),
-#sword svg[data-enhance="5"] .rune:nth-child(-n + 5) { opacity: 1; }
+.sword-rig .aura-glow { fill: var(--glow); opacity: calc(0.1 + var(--enhance-t, 0) * 0.2); }
+.sword-rig .steel { fill: var(--blade); }
+.sword-rig .ridge { fill: var(--edge); stroke: var(--edge); stroke-width: 2; opacity: calc(0.55 + var(--enhance-t, 0) * 0.45); }
+.sword-rig .fuller,
+.sword-rig .chip { fill: var(--blade-dark); }
+.sword-rig .fuller { opacity: 0.7; }
+.sword-rig .inlay { fill: var(--pommel); }
+.sword-rig .inlay-line { fill: none; stroke: var(--pommel); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.sword-rig .guard { fill: var(--guard); }
+.sword-rig .grip { fill: var(--grip); }
+.sword-rig .wrap { stroke: var(--wrap); fill: none; stroke-width: 2; }
+.sword-rig .pommel { fill: var(--pommel); }
+.sword-rig .gem { fill: var(--gem); }
+.sword-rig .ring-guard { fill: none; stroke: var(--guard); stroke-width: 6; }
+.sword-rig .rune { fill: var(--gem); opacity: 0; filter: drop-shadow(0 0 4px var(--glow)); }
+.sword-rig svg[data-enhance="1"] .rune:nth-child(-n + 1),
+.sword-rig svg[data-enhance="2"] .rune:nth-child(-n + 2),
+.sword-rig svg[data-enhance="3"] .rune:nth-child(-n + 3),
+.sword-rig svg[data-enhance="4"] .rune:nth-child(-n + 4),
+.sword-rig svg[data-enhance="5"] .rune:nth-child(-n + 5) { opacity: 1; }
 
-#sword svg[data-enhance="4"] .ridge,
-#sword svg[data-enhance="5"] .ridge { animation: edge-pulse 1.5s ease-in-out infinite; }
+.sword-rig svg[data-enhance="4"] .ridge,
+.sword-rig svg[data-enhance="5"] .ridge { animation: edge-pulse 1.5s ease-in-out infinite; }
 
-#sword .rays {
+.sword-rig .rays {
   transform-origin: 180px 300px;
   animation: spin 26s linear infinite;
   stroke: var(--edge);
   stroke-width: 1.4;
   opacity: 0.45;
 }
-#sword svg[data-aura="legend"] .rays { opacity: 0.7; animation-duration: 16s; }
-#sword .extra-rune circle { fill: var(--gem); opacity: 0.85; filter: drop-shadow(0 0 6px var(--glow)); }
-#sword .extra-void path { stroke: var(--edge); fill: none; stroke-width: 1.5; opacity: 0.8; }
-#sword .extra-knight path { stroke: var(--gem); fill: var(--gem); }
-#sword .extra-flame path { fill: var(--edge); opacity: 0.75; }
-#sword .ring { fill: none; stroke: var(--edge); stroke-width: 1.5; opacity: 0.8; transform-origin: 180px 250px; animation: spin 12s linear infinite; }
-#sword .ring-b { animation-duration: 18s; animation-direction: reverse; }
+.sword-rig svg[data-aura="legend"] .rays { opacity: 0.7; animation-duration: 16s; }
+.sword-rig .extra-rune circle { fill: var(--gem); opacity: 0.85; filter: drop-shadow(0 0 6px var(--glow)); }
+.sword-rig .extra-void path { stroke: var(--edge); fill: none; stroke-width: 1.5; opacity: 0.8; }
+.sword-rig .extra-knight path { stroke: var(--gem); fill: var(--gem); }
+.sword-rig .extra-flame path { fill: var(--edge); opacity: 0.75; }
+.sword-rig .ring { fill: none; stroke: var(--edge); stroke-width: 1.5; opacity: 0.8; transform-origin: 180px 250px; animation: spin 12s linear infinite; }
+.sword-rig .ring-b { animation-duration: 18s; animation-direction: reverse; }
 
 .lore {
   margin: 0;
@@ -597,45 +616,46 @@ button:focus-visible,
 
 .hints { letter-spacing: 0.04em; }
 
-.shop,
-.vault {
-  position: fixed;
-  inset: 0;
-  z-index: 18;
-  display: grid;
-  place-items: center;
-  padding: 28px 22px;
-  background: rgba(6, 5, 4, 0.72);
-}
-
-.shop[hidden],
-.vault[hidden] { display: none; }
-
-.shop-card,
-.vault-card {
-  width: min(1180px, 100%);
-  max-height: calc(100% - 8px);
-  overflow: auto;
-  padding: 22px 22px 18px;
-  background: #14110e;
-  border: 1px solid rgba(246, 215, 138, 0.45);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+.room {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  padding: 18px 18px 14px;
+  overflow: auto;
+  border: 1px solid rgba(226, 182, 87, 0.28);
 }
 
+.shop-room {
+  background:
+    radial-gradient(900px 420px at 80% 40%, rgba(90, 48, 18, 0.35), transparent 70%),
+    linear-gradient(180deg, #1a140e, #100d0a);
+}
+
+.vault-room {
+  background:
+    linear-gradient(#5a4630, #5a4630) 0 118px / 100% 10px no-repeat,
+    linear-gradient(180deg, #241910, #120e0b);
+}
+
+.codex-room {
+  background:
+    radial-gradient(700px 380px at 50% 0%, rgba(226, 182, 87, 0.12), transparent 70%),
+    #100e0c;
+}
+
+.room-head,
 .shop-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
+  flex: none;
 }
 
-.shop-head h2 { margin: 0; font-size: 28px; }
+.room-head h2,
+.shop-head h2 { margin: 0; font-size: 32px; }
+.room-head p,
 .shop-head p { margin: 6px 0 0; line-height: 1.45; color: var(--muted); }
-
-.shop-split { width: min(1440px, 100%); min-height: min(760px, calc(100vh - 56px)); }
 
 .shop-body {
   min-height: 0;
@@ -756,6 +776,82 @@ button:focus-visible,
   margin: 0;
   padding: 18px 4px;
   color: var(--muted);
+}
+
+.held-blade,
+.hung,
+.codex-blade {
+  position: relative;
+  flex: none;
+}
+
+.held-blade { width: 72px; height: 128px; }
+.hung { width: 108px; height: 210px; margin: 6px auto 0; transform: rotate(180deg); }
+.codex-blade { width: 100%; height: 190px; }
+
+.held-blade.sword-rig,
+.hung.sword-rig,
+.codex-blade.sword-rig {
+  position: relative;
+  inset: auto;
+}
+
+.armory {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(108px, 1fr));
+  gap: 10px;
+  align-items: start;
+  padding: 18px 4px 8px;
+}
+
+.peg { min-width: 0; text-align: center; }
+.peg .hook {
+  width: 22px;
+  height: 14px;
+  margin: 0 auto;
+  border: 3px solid #d7b56a;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+}
+.peg h3 { margin: 8px 0 0; font-size: 14px; line-height: 1.3; }
+.peg p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.peg .kept-actions { margin-top: 8px; }
+.peg.empty { opacity: 0.55; }
+.peg .ghost {
+  height: 180px;
+  margin-top: 10px;
+  border: 1px dashed rgba(226, 182, 87, 0.28);
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.entry {
+  min-width: 0;
+  padding: 8px 8px 12px;
+  background: rgba(16, 13, 11, 0.92);
+  border: 1px solid rgba(226, 182, 87, 0.18);
+  text-align: center;
+}
+
+.entry[data-known="false"] { border-style: dashed; }
+.entry .unknown {
+  height: 190px;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 40px;
+  color: rgba(226, 182, 87, 0.38);
+}
+.entry h3 { margin: 8px 0 0; font-size: 15px; }
+.entry p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+@media (max-width: 1100px) {
+  .armory { grid-template-columns: repeat(4, minmax(108px, 1fr)); }
 }
 
 .addon-grid {

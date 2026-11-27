@@ -4,7 +4,6 @@
  * 강화 연출이 끝나기 전에는 다음 망치질을 받지 않는다.
  */
 
-import { STAGES } from "../game/stages.js";
 import { formatGold } from "../game/economy.js";
 import {
   START_GOLD,
@@ -12,7 +11,6 @@ import {
   dismissIntro,
   enhance,
   formatLogTime,
-  getProbabilitySheet,
   getView,
   hydrate,
   resetProgress,
@@ -22,7 +20,7 @@ import {
   storeSword,
   takeSword,
 } from "../game/game.js";
-import { createSwordView } from "./sword-view.js";
+import { createSwordView, paintSword } from "./sword-view.js";
 import { createParticles } from "./particles.js";
 import { createAudio } from "./audio.js";
 
@@ -66,15 +64,22 @@ const els = {
   guard: $("guard-line"),
   log: $("log"),
   addons: $("addons"),
+  forge: $("forge"),
   shop: $("shop"),
-  addonOpen: $("addon-open"),
-  addonClose: $("addon-close"),
+  shopClose: $("shop-close"),
   vault: $("vault"),
   vaultOpen: $("vault-open"),
+  vaultCount: $("vault-count"),
   vaultClose: $("vault-close"),
   vaultNow: $("vault-now"),
   vaultList: $("vault-list"),
   vaultLead: $("vault-lead"),
+  codex: $("codex"),
+  codexOpen: $("codex-open"),
+  codexCount: $("codex-count"),
+  codexClose: $("codex-close"),
+  codexList: $("codex-list"),
+  codexLead: $("codex-lead"),
   flash: $("flash"),
   live: $("live"),
   impact: $("impact"),
@@ -92,7 +97,6 @@ const els = {
   intro: $("intro"),
   introTitle: $("intro-title"),
   introStart: $("intro-start"),
-  oddsOpen: $("odds-open"),
 };
 
 let state;
@@ -103,7 +107,6 @@ let busy = false;
 let playToken = 0;
 let skipHold = null;
 let modalHandler = null;
-let sheetModified = false;
 
 function pace(ms) {
   return reduceMotion ? Math.min(140, ms) : ms;
@@ -220,29 +223,41 @@ function render() {
     )).join("")
     : `<li class="empty">아직 망치질이 없다.</li>`;
 
-  els.vaultOpen.textContent = view.vaultCount > 0 ? `보관함 ${view.vaultCount}` : "보관함";
-  els.vaultLead.textContent = `넣어 둔 칼은 강화해도 부서지지 않는다. ${view.vaultCount} / ${view.vaultLimit}`;
+  els.vaultCount.textContent = `${view.vaultCount} / ${view.vaultLimit}`;
+  els.codexCount.textContent = `${view.knownCount} / ${view.stageCount}`;
+  els.vaultLead.textContent = `벽에 걸어 둔 칼은 강화해도 부서지지 않는다. ${view.vaultCount} / ${view.vaultLimit}`;
+  els.codexLead.textContent = `손에 쥐어 본 칼 ${view.knownCount} / ${view.stageCount}`;
   els.vaultNow.innerHTML = `
+    <div class="held-blade" data-held></div>
     <div>
       <p class="eyebrow">지금 든 칼</p>
       <h3>${escapeHtml(view.name)} +${view.enhance}</h3>
-      <p>보관하면 이 칼은 칸에 남고, 손은 녹슨 단검으로 돌아간다.</p>
+      <p>걸면 이 칼은 벽에 남고, 손은 녹슨 단검으로 돌아간다.</p>
     </div>
     <button type="button" class="store" data-store ${view.canStore && !busy ? "" : "disabled"}>${view.storeLabel}</button>
   `;
-  els.vaultList.innerHTML = view.vault.length
-    ? view.vault.map((item) => `
-      <article class="kept">
-        <h3>${escapeHtml(item.label)}</h3>
-        <p>${item.stageLabel} · 수호 ${item.charges}</p>
-        <p class="price">${item.priceText}</p>
-        <div class="kept-actions">
-          <button type="button" data-take="${item.index}" ${busy ? "disabled" : ""}>꺼내기</button>
-          <button type="button" data-sell-stored="${item.index}" ${item.canSell && !busy ? "" : "disabled"}>판매</button>
-        </div>
-      </article>
-    `).join("")
-    : `<p class="vault-empty">아직 넣어 둔 칼이 없다.</p>`;
+  const pegs = view.vault.map((item) => `
+    <article class="peg">
+      <div class="hook"></div>
+      <div class="hung" data-stage="${item.stage}" data-enhance="${item.enhance}"></div>
+      <h3>${escapeHtml(item.label)}</h3>
+      <p>${item.stageLabel} · 수호 ${item.charges}</p>
+      <p class="price">${item.priceText}</p>
+      <div class="kept-actions">
+        <button type="button" data-take="${item.index}" ${busy ? "disabled" : ""}>꺼내기</button>
+        <button type="button" data-sell-stored="${item.index}" ${item.canSell && !busy ? "" : "disabled"}>판매</button>
+      </div>
+    </article>
+  `);
+  while (pegs.length < view.vaultLimit) {
+    pegs.push(`<article class="peg empty"><div class="hook"></div><div class="ghost"></div><p>빈 못</p></article>`);
+  }
+  els.vaultList.innerHTML = pegs.join("");
+  paintSword(els.vaultNow.querySelector("[data-held]"), view.stage, view.enhance);
+  els.vaultList.querySelectorAll(".hung").forEach((node) => {
+    paintSword(node, Number(node.dataset.stage), Number(node.dataset.enhance));
+  });
+  if (!els.codex.hidden) paintCodex(view);
 
   els.addons.innerHTML = view.addons.map((addon) => `
     <article class="addon" data-maxed="${addon.maxed}">
@@ -481,6 +496,25 @@ function actBuy(id) {
   render();
 }
 
+function paintCodex(view = getView(state)) {
+  els.codexList.innerHTML = view.codex.map((entry) => entry.known
+    ? `<article class="entry" data-known="true">
+        <div class="codex-blade" data-stage="${entry.index}"></div>
+        <h3>${escapeHtml(entry.name)}</h3>
+        <p>${entry.stageLabel}</p>
+        <p>${escapeHtml(entry.epithet)}</p>
+      </article>`
+    : `<article class="entry" data-known="false">
+        <div class="unknown">???</div>
+        <h3>???</h3>
+        <p>${entry.stageLabel}</p>
+        <p>${escapeHtml(entry.epithet)}</p>
+      </article>`).join("");
+  els.codexList.querySelectorAll(".codex-blade").forEach((node) => {
+    paintSword(node, Number(node.dataset.stage), 5);
+  });
+}
+
 function closeModal() {
   els.modal.hidden = true;
   modalHandler = null;
@@ -500,42 +534,6 @@ function openModal({ title, body, ok, cancel, onOk }) {
   (ok ? els.modalOk : els.modalCancel).focus();
 }
 
-function openSheet() {
-  const rows = getProbabilitySheet(state, sheetModified);
-  const head = ["+0", "+1", "+2", "+3", "+4", "+5 · 진화"].map((label) => `<th>${label}</th>`).join("");
-  const body = rows.map((row, stage) => `
-    <tr class="${stage === state.stage ? "now" : ""}">
-      <td>${STAGES[stage].short}</td>
-      ${row.map((cell) => `
-        <td class="${cell.current ? "current" : ""}">
-          <b class="s">${cell.success}</b>
-          <b class="d">${cell.destroy}</b>
-        </td>
-      `).join("")}
-    </tr>
-  `).join("");
-  openModal({
-    title: "강화 확률표",
-    cancel: "닫기",
-    body: `
-      <div class="sheet-tools">
-        <p class="footnote" style="margin:0">위는 성공, 아래는 파괴. 나머지는 강화가 유지된다.</p>
-        <label><input id="sheet-toggle" type="checkbox" ${sheetModified ? "checked" : ""}/> 내 각인 반영</label>
-      </div>
-      <div class="sheet-wrap">
-        <table class="sheet">
-          <thead><tr><th>단계</th>${head}</tr></thead>
-          <tbody>${body}</tbody>
-        </table>
-      </div>
-      <p class="footnote">+5에서 성공하면 다음 단계의 +0이 된다. 마지막 단계의 +5는 완성이다. 수호 부적은 확률을 바꾸지 않고, 파괴가 나온 뒤 칼을 한 번 지켜 준다.</p>
-    `,
-  });
-  requestAnimationFrame(() => {
-    els.modalBody.querySelector("td.current")?.scrollIntoView({ block: "center" });
-  });
-}
-
 function openReset() {
   if (busy) return;
   openModal({
@@ -551,47 +549,34 @@ function openReset() {
   });
 }
 
-function setShop(open) {
-  els.shop.hidden = !open;
-  els.addonOpen.setAttribute("aria-expanded", open ? "true" : "false");
-  if (open) {
-    els.vault.hidden = true;
-    els.vaultOpen.setAttribute("aria-expanded", "false");
-    els.addonClose.focus();
-  }
+function showRoom(name) {
+  const next = name === "forge" ? "forge" : name;
+  els.forge.hidden = next !== "forge";
+  els.shop.hidden = next !== "shop";
+  els.vault.hidden = next !== "vault";
+  els.codex.hidden = next !== "codex";
+  els.vaultOpen.setAttribute("aria-expanded", next === "vault" ? "true" : "false");
+  els.codexOpen.setAttribute("aria-expanded", next === "codex" ? "true" : "false");
+  if (next === "codex") paintCodex();
+  if (next === "shop") els.shopClose.focus();
+  if (next === "vault") els.vaultClose.focus();
+  if (next === "codex") els.codexClose.focus();
 }
 
-function setVault(open) {
-  els.vault.hidden = !open;
-  els.vaultOpen.setAttribute("aria-expanded", open ? "true" : "false");
-  if (open) {
-    els.shop.hidden = true;
-    els.addonOpen.setAttribute("aria-expanded", "false");
-    els.vaultClose.focus();
-  }
+function toggleRoom(name) {
+  const open = name === "shop" ? els.shop.hidden : name === "vault" ? els.vault.hidden : els.codex.hidden;
+  showRoom(open ? name : "forge");
 }
 
-function toggleVault() {
-  setVault(els.vault.hidden);
-}
-
-function closeVault() {
-  setVault(false);
-}
-
-function toggleShop() {
-  setShop(els.shop.hidden);
-}
-
-function closeShop() {
-  setShop(false);
+function closeRooms() {
+  showRoom("forge");
 }
 
 function bind() {
   els.enhance.addEventListener("click", () => { actEnhance(); });
   els.sell.addEventListener("click", () => {
     audio.unlock();
-    setShop(true);
+    showRoom("shop");
   });
   els.mute.addEventListener("click", () => {
     state = setMuted(state, !state.muted);
@@ -600,7 +585,6 @@ function bind() {
     render();
   });
   els.reset.addEventListener("click", openReset);
-  els.oddsOpen.addEventListener("click", openSheet);
   els.introStart.addEventListener("click", () => {
     audio.unlock();
     state = dismissIntro(state);
@@ -610,12 +594,14 @@ function bind() {
   });
   els.vaultOpen.addEventListener("click", () => {
     audio.unlock();
-    toggleVault();
+    toggleRoom("vault");
   });
-  els.vaultClose.addEventListener("click", closeVault);
-  els.vault.addEventListener("click", (event) => {
-    if (event.target === els.vault) closeVault();
+  els.codexOpen.addEventListener("click", () => {
+    audio.unlock();
+    toggleRoom("codex");
   });
+  els.vaultClose.addEventListener("click", closeRooms);
+  els.codexClose.addEventListener("click", closeRooms);
   els.vaultNow.addEventListener("click", (event) => {
     if (!event.target.closest("[data-store]")) return;
     actStore();
@@ -626,14 +612,7 @@ function bind() {
     if (take && !take.disabled) actTake(take.dataset.take);
     if (sold && !sold.disabled) actSellStored(sold.dataset.sellStored);
   });
-  els.addonOpen.addEventListener("click", () => {
-    audio.unlock();
-    toggleShop();
-  });
-  els.addonClose.addEventListener("click", closeShop);
-  els.shop.addEventListener("click", (event) => {
-    if (event.target === els.shop) closeShop();
-  });
+  els.shopClose.addEventListener("click", closeRooms);
   els.shopSell.addEventListener("click", (event) => {
     if (!event.target.closest("[data-sell]")) return;
     actSell();
@@ -652,11 +631,6 @@ function bind() {
   els.modal.addEventListener("click", (event) => {
     if (event.target === els.modal) closeModal();
   });
-  els.modal.addEventListener("change", (event) => {
-    if (event.target.id !== "sheet-toggle") return;
-    sheetModified = event.target.checked;
-    openSheet();
-  });
   els.ceremony.addEventListener("click", () => {
     if (skipHold) skipHold();
   });
@@ -666,35 +640,29 @@ function bind() {
     if (event.key === "Escape") {
       if (!els.ceremony.hidden && skipHold) skipHold();
       else if (!els.modal.hidden) closeModal();
-      else if (!els.vault.hidden) closeVault();
-      else if (!els.shop.hidden) closeShop();
+      else if (!els.vault.hidden || !els.shop.hidden || !els.codex.hidden) closeRooms();
       return;
     }
     if (!els.intro.hidden) return;
     const typing = event.target.tagName === "BUTTON";
     const chord = !event.metaKey && !event.ctrlKey && !typing && els.modal.hidden && els.ceremony.hidden;
     if ((event.key === "a" || event.key === "A") && chord) {
-      closeVault();
-      toggleShop();
+      toggleRoom("codex");
       return;
     }
     if ((event.key === "b" || event.key === "B") && chord) {
-      closeShop();
-      toggleVault();
+      toggleRoom("vault");
       return;
     }
     if ((event.key === "s" || event.key === "S") && chord) {
-      closeVault();
-      if (els.shop.hidden) setShop(true);
+      if (els.shop.hidden) showRoom("shop");
       else actSell();
       return;
     }
-    if (!els.shop.hidden || !els.vault.hidden || !els.modal.hidden) return;
+    if (!els.shop.hidden || !els.vault.hidden || !els.codex.hidden || !els.modal.hidden) return;
     if (event.code === "Space" && !typing) {
       event.preventDefault();
       actEnhance();
-    } else if ((event.key === "p" || event.key === "P") && els.modal.hidden) {
-      openSheet();
     }
   });
 
