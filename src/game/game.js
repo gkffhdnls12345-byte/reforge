@@ -284,6 +284,11 @@ export function resetProgress(prev) {
   return state;
 }
 
+/** 소리와 첫 소개까지 포함해, 게임을 처음 켠 상태로 되돌린다. */
+export function resetGame() {
+  return createInitialState();
+}
+
 function fail(prev, type, message) {
   return { state: prev, event: { type, message, impact: null, ceremony: null } };
 }

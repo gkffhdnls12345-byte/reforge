@@ -13,6 +13,7 @@ import {
   formatLogTime,
   getView,
   hydrate,
+  resetGame,
   resetProgress,
   sell,
   sellStored,
@@ -34,8 +35,13 @@ const els = {
   lifetime: $("lifetime"),
   gold: $("gold"),
   plaque: $("plaque"),
+  settings: $("settings"),
+  settingsOpen: $("settings-open"),
+  settingsClose: $("settings-close"),
+  soundNote: $("sound-note"),
   mute: $("mute"),
   reset: $("reset"),
+  resetGame: $("reset-game"),
   shopSell: $("shop-sell"),
   greatFx: $("great-fx"),
   watermark: $("watermark"),
@@ -176,6 +182,9 @@ function render() {
   els.plaque.title = view.goldExact;
   els.lifetime.textContent = `최고 ${view.bestLabel}  ·  시도 ${view.stats.attempts.toLocaleString("ko-KR")}  ·  파괴 ${view.stats.destroys.toLocaleString("ko-KR")}`;
   els.mute.textContent = view.muted ? "소리 꺼짐" : "소리 켜짐";
+  els.soundNote.textContent = view.muted
+    ? "지금은 조용하다. 켜면 망치 소리가 돌아온다."
+    : "망치와 대장간의 소리가 난다.";
   els.live.textContent = view.log[0]?.message ?? "";
 
   els.pips.innerHTML = Array.from({ length: view.maxEnhance }, (_, index) => (
@@ -301,6 +310,8 @@ function syncLocks(view = getView(state)) {
   const shopSell = els.shopSell.querySelector("[data-sell]");
   if (shopSell) shopSell.disabled = busy || modalOpen || !view.canSell;
   els.reset.disabled = busy || modalOpen;
+  els.resetGame.disabled = busy || modalOpen;
+  els.mute.disabled = busy || modalOpen;
   els.addons.querySelectorAll("button").forEach((button) => {
     if (busy || modalOpen) button.disabled = true;
   });
@@ -542,14 +553,34 @@ function openModal({ title, body, ok, cancel, onOk }) {
 function openReset() {
   if (busy) return;
   openModal({
-    title: "모든 것을 내려놓을까요",
-    body: "<p>칼과 골드, 각인, 기록이 사라진다. 소리 설정만 남는다.</p><p>이 행동은 되돌릴 수 없다.</p>",
-    ok: "내려놓는다",
+    title: "기록을 지울까요",
+    body: "<p>칼, 골드, 각인, 보관함, 도감이 사라진다.</p><p>소리 설정은 남는다. 이 행동은 되돌릴 수 없다.</p>",
+    ok: "기록을 지운다",
     cancel: "돌아간다",
     onOk: () => {
       state = resetProgress(state);
       persist();
+      closeRooms();
       render();
+    },
+  });
+}
+
+function openGameReset() {
+  if (busy) return;
+  openModal({
+    title: "게임을 처음 상태로 되돌릴까요",
+    body: "<p>칼, 골드, 각인, 보관함, 도감, 소리 설정이 모두 사라진다.</p><p>처음 소개부터 다시 본다. 이 행동은 되돌릴 수 없다.</p>",
+    ok: "처음 상태로",
+    cancel: "돌아간다",
+    onOk: () => {
+      state = resetGame();
+      audio.setMuted(false);
+      persist();
+      closeRooms();
+      render();
+      els.intro.hidden = false;
+      syncLocks();
     },
   });
 }
@@ -571,17 +602,26 @@ function showRoom(name) {
   els.shop.hidden = next !== "shop";
   els.vault.hidden = next !== "vault";
   els.codex.hidden = next !== "codex";
+  els.settings.hidden = next !== "settings";
   els.vaultOpen.setAttribute("aria-expanded", next === "vault" ? "true" : "false");
   els.codexOpen.setAttribute("aria-expanded", next === "codex" ? "true" : "false");
+  els.settingsOpen.setAttribute("aria-expanded", next === "settings" ? "true" : "false");
   if (next === "codex") paintCodex();
   if (next === "shop") els.shopClose.focus();
   if (next === "vault") els.vaultClose.focus();
   if (next === "codex") els.codexClose.focus();
+  if (next === "settings") els.settingsClose.focus();
+}
+
+function roomHidden(name) {
+  if (name === "shop") return els.shop.hidden;
+  if (name === "vault") return els.vault.hidden;
+  if (name === "codex") return els.codex.hidden;
+  return els.settings.hidden;
 }
 
 function toggleRoom(name) {
-  const open = name === "shop" ? els.shop.hidden : name === "vault" ? els.vault.hidden : els.codex.hidden;
-  showRoom(open ? name : "forge");
+  showRoom(roomHidden(name) ? name : "forge");
 }
 
 function closeRooms() {
@@ -594,6 +634,11 @@ function bind() {
     audio.unlock();
     showRoom("shop");
   });
+  els.settingsOpen.addEventListener("click", () => {
+    audio.unlock();
+    toggleRoom("settings");
+  });
+  els.settingsClose.addEventListener("click", closeRooms);
   els.mute.addEventListener("click", () => {
     state = setMuted(state, !state.muted);
     audio.setMuted(state.muted);
@@ -601,6 +646,7 @@ function bind() {
     render();
   });
   els.reset.addEventListener("click", openReset);
+  els.resetGame.addEventListener("click", openGameReset);
   els.introStart.addEventListener("click", () => {
     audio.unlock();
     state = dismissIntro(state);
@@ -658,7 +704,7 @@ function bind() {
     if (event.key === "Escape") {
       if (!els.ceremony.hidden && skipHold) skipHold();
       else if (!els.modal.hidden) closeModal();
-      else if (!els.vault.hidden || !els.shop.hidden || !els.codex.hidden) closeRooms();
+      else if (!els.vault.hidden || !els.shop.hidden || !els.codex.hidden || !els.settings.hidden) closeRooms();
       return;
     }
     if (!els.intro.hidden) return;
@@ -677,7 +723,7 @@ function bind() {
       else actSell();
       return;
     }
-    if (!els.shop.hidden || !els.vault.hidden || !els.codex.hidden || !els.modal.hidden) return;
+    if (!els.shop.hidden || !els.vault.hidden || !els.codex.hidden || !els.settings.hidden || !els.modal.hidden) return;
     if (event.code === "Space" && !typing) {
       event.preventDefault();
       actEnhance();

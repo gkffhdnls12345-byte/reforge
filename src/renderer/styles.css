@@ -643,6 +643,48 @@ button:focus-visible,
     #100e0c;
 }
 
+.settings-room {
+  background: #100e0c;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 760px;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  background: #14110e;
+  border: 1px solid rgba(226, 182, 87, 0.22);
+}
+
+.settings-row h3 { margin: 0; font-size: 18px; }
+.settings-row p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+.settings-row button {
+  flex: none;
+  min-height: 42px;
+  min-width: 132px;
+  padding: 0 16px;
+  border: 1px solid rgba(226, 182, 87, 0.55);
+  background: #1b1612;
+  color: var(--gold-2);
+  font-size: 14px;
+}
+
+.settings-row button.wipe {
+  border-color: rgba(255, 122, 104, 0.75);
+  color: #ffb2a8;
+}
+
+.settings-row button:disabled { opacity: 0.45; }
+
 .room-head,
 .shop-head {
   display: flex;
