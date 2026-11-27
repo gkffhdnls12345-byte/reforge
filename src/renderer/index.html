@@ -43,9 +43,11 @@
           <span>도감</span>
           <strong id="codex-count">1</strong>
         </button>
-        <div class="top-actions">
-          <button type="button" class="text-btn" id="settings-open" aria-expanded="false" aria-controls="settings">설정</button>
-        </div>
+        <button type="button" class="gear-btn" id="settings-open" aria-expanded="false" aria-controls="settings" aria-label="설정">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19.14 12.94a7.4 7.4 0 0 0 .06-.94 7.4 7.4 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.2 7.2 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54a7.2 7.2 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.4 7.4 0 0 0-.06.94c0 .32.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.61.22l2.39-.96c.5.39 1.04.71 1.62.94l.36 2.54c.05.24.26.42.49.42h3.84c.23 0 .44-.18.49-.42l.36-2.54c.58-.23 1.12-.55 1.62-.94l2.39.96c.22.1.48.01.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"></path>
+          </svg>
+        </button>
       </header>
 
       <div class="workspace" id="forge">
@@ -144,7 +146,9 @@
             </div>
             <div id="shop-item" class="item-shelf" role="tabpanel" hidden></div>
           </div>
-          <div class="shop-keeper" aria-label="상점 주인"></div>
+          <div class="shop-keeper">
+            <img src="./shopkeeper.jpg" alt="상점 주인" />
+          </div>
         </div>
       </section>
 
