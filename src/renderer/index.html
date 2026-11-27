@@ -37,7 +37,7 @@
         </div>
         <div class="top-actions">
           <button type="button" class="text-btn" id="vault-open" aria-expanded="false" aria-controls="vault">보관함</button>
-          <button type="button" class="text-btn" id="addon-open" aria-expanded="false" aria-controls="shop">애드온</button>
+          <button type="button" class="text-btn" id="addon-open" aria-expanded="false" aria-controls="shop">상점</button>
           <button type="button" class="text-btn" id="mute">소리 켜짐</button>
           <button type="button" class="text-btn" id="reset">기록 초기화</button>
         </div>
@@ -45,7 +45,6 @@
 
       <div class="workspace">
         <section class="niche" aria-label="현재 칼">
-          <ol class="ladder" id="ladder"></ol>
           <div class="niche-stage">
             <div class="watermark" id="watermark">01</div>
             <canvas id="particles"></canvas>
@@ -93,7 +92,7 @@
               <small id="enhance-cost"></small>
             </button>
             <button type="button" class="sell" id="sell">
-              <strong>판매하기</strong>
+              <strong>상점</strong>
               <small id="sell-price"></small>
             </button>
           </div>
@@ -105,7 +104,7 @@
             <button type="button" class="text-btn" id="odds-open">확률표</button>
           </div>
           <ol class="log" id="log"></ol>
-          <p class="hints">Space 강화 · S 판매 · P 확률표 · B 보관함 · A 애드온</p>
+          <p class="hints">Space 강화 · S 상점 · P 확률표 · B 보관함 · A 상점</p>
         </section>
       </div>
 
@@ -123,20 +122,40 @@
         </div>
       </section>
 
-      <section class="shop" id="shop" hidden aria-label="애드온 업그레이드">
-        <div class="shop-card" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <section class="shop" id="shop" hidden aria-label="상점">
+        <div class="shop-card shop-split" role="dialog" aria-modal="true" aria-labelledby="shop-title">
           <div class="shop-head">
             <div>
-              <h2 id="shop-title">애드온</h2>
-              <p>골드로 새기는 영구 각인. 칼이 부서져도 남는다.</p>
+              <h2 id="shop-title">상점</h2>
+              <p>칼을 팔고, 각인을 새긴다.</p>
             </div>
             <button type="button" class="text-btn" id="addon-close">닫기</button>
           </div>
-          <div class="addon-grid" id="addons"></div>
+          <div class="shop-body">
+            <div class="shop-counter">
+              <section class="shop-sell" id="shop-sell" aria-label="판매"></section>
+              <h3 class="shop-wares-title">각인</h3>
+              <div class="addon-grid" id="addons"></div>
+            </div>
+            <div class="shop-keeper" aria-label="상점 주인"></div>
+          </div>
         </div>
       </section>
     </div>
 
+    <div id="great-fx" class="great-fx" hidden aria-hidden="true">
+      <span class="ray r1"></span>
+      <span class="ray r2"></span>
+      <span class="ray r3"></span>
+      <span class="ray r4"></span>
+      <span class="ray r5"></span>
+      <span class="ray r6"></span>
+      <span class="ray r7"></span>
+      <span class="ray r8"></span>
+      <span class="ring"></span>
+      <span class="ring late"></span>
+      <span class="core"></span>
+    </div>
     <div id="flash" class="flash"></div>
     <p id="live" class="sr-only" aria-live="polite"></p>
 

@@ -195,7 +195,7 @@ button:focus-visible,
 .niche {
   min-height: 0;
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   border: 1px solid rgba(226, 182, 87, 0.28);
   background:
@@ -296,6 +296,7 @@ button:focus-visible,
 
 #sword .blade,
 #sword .extra { display: none; }
+#sword .blade.on { display: block; }
 
 #sword svg[data-variant="rust"] .blade-rust,
 #sword svg[data-variant="iron"] .blade-iron,
@@ -634,6 +635,66 @@ button:focus-visible,
 .shop-head h2 { margin: 0; font-size: 28px; }
 .shop-head p { margin: 6px 0 0; line-height: 1.45; color: var(--muted); }
 
+.shop-split { width: min(1440px, 100%); min-height: min(760px, calc(100vh - 56px)); }
+
+.shop-body {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.shop-counter {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shop-sell {
+  padding: 14px 14px 16px;
+  background: #100e0c;
+  border: 1px solid rgba(226, 182, 87, 0.28);
+}
+
+.shop-sell h3 {
+  margin: 2px 0 0;
+  font-family: var(--serif);
+  font-size: 26px;
+}
+
+.shop-sell p { margin: 8px 0 0; color: var(--muted); line-height: 1.45; }
+.shop-price { color: var(--gold-2); font-size: 18px; }
+
+.sell-actions { margin-top: 12px; }
+
+.sell-actions button {
+  min-height: 42px;
+  min-width: 140px;
+  padding: 0 18px;
+  border: 1px solid rgba(226, 182, 87, 0.55);
+  background: #1b1612;
+  color: var(--gold-2);
+  font-size: 15px;
+}
+
+.sell-actions button:disabled { opacity: 0.45; }
+.shop-wares-title { margin: 4px 0 0; font-size: 16px; letter-spacing: 0.08em; }
+
+.shop-keeper {
+  min-height: 100%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 30%),
+    #0c0a08;
+  border: 1px solid rgba(226, 182, 87, 0.12);
+}
+
+@media (max-width: 860px) {
+  .shop-body { grid-template-columns: 1fr; }
+  .shop-keeper { min-height: 40vh; }
+}
+
 .vault-now {
   display: flex;
   justify-content: space-between;
@@ -871,6 +932,80 @@ button:focus-visible,
   40% { transform: translate(7px, -3px); }
   60% { transform: translate(-5px, 2px); }
   80% { transform: translate(3px, -1px); }
+}
+
+.great-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.great-fx[hidden] { display: none; }
+
+.great-fx .ring,
+.great-fx .core,
+.great-fx .ray {
+  position: absolute;
+  left: 32%;
+  top: 42%;
+  opacity: 0;
+}
+
+.great-fx .ring {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 236, 180, 0.95);
+  box-shadow: 0 0 24px rgba(255, 220, 140, 0.7), inset 0 0 18px rgba(255, 236, 180, 0.4);
+}
+
+.great-fx .core {
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #ffe7a0 38%, rgba(255, 180, 60, 0.2) 68%, transparent 74%);
+}
+
+.great-fx .ray {
+  width: 4px;
+  height: 46vh;
+  margin: -46vh 0 0 -2px;
+  transform-origin: center bottom;
+  background: linear-gradient(to top, rgba(255, 236, 180, 0.95), rgba(255, 236, 180, 0));
+}
+
+.great-fx .r1 { transform: rotate(0deg); }
+.great-fx .r2 { transform: rotate(45deg); }
+.great-fx .r3 { transform: rotate(90deg); }
+.great-fx .r4 { transform: rotate(135deg); }
+.great-fx .r5 { transform: rotate(180deg); }
+.great-fx .r6 { transform: rotate(225deg); }
+.great-fx .r7 { transform: rotate(270deg); }
+.great-fx .r8 { transform: rotate(315deg); }
+
+.great-fx.play .ring { animation: great-ring 1.35s ease-out both; }
+.great-fx.play .ring.late { animation-delay: 0.22s; }
+.great-fx.play .core { animation: great-core 0.9s ease-out both; }
+.great-fx.play .ray { animation: great-ray 1.15s ease-out both; }
+
+@keyframes great-ring {
+  0% { transform: scale(0.15); opacity: 1; }
+  100% { transform: scale(9); opacity: 0; }
+}
+
+@keyframes great-core {
+  0% { transform: scale(0.2); opacity: 1; }
+  40% { transform: scale(1.6); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+@keyframes great-ray {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

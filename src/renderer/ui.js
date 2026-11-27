@@ -38,7 +38,8 @@ const els = {
   plaque: $("plaque"),
   mute: $("mute"),
   reset: $("reset"),
-  ladder: $("ladder"),
+  shopSell: $("shop-sell"),
+  greatFx: $("great-fx"),
   watermark: $("watermark"),
   lore: $("lore"),
   stageLabel: $("stage-label"),
@@ -188,8 +189,8 @@ function render() {
   enhanceStrong.textContent = view.enhanceLabel;
   els.enhanceCost.textContent = view.isMaxed ? "더 벼릴 수 없다" : view.costText;
   els.enhance.title = view.isMaxed ? "" : view.costExact;
-  els.sell.querySelector("strong").textContent = view.sellLabel;
-  els.sellPrice.textContent = view.canSell ? view.priceText : "값 없음";
+  els.sell.querySelector("strong").textContent = "상점";
+  els.sellPrice.textContent = view.canSell ? view.priceText : "거래";
   els.sell.title = view.canSell ? view.priceExact : "";
 
   if (view.maxCharges <= 0) {
@@ -203,9 +204,15 @@ function render() {
     els.guard.classList.remove("is-empty");
   }
 
-  els.ladder.innerHTML = view.ladder.map((step) => (
-    `<li class="${step.status}">${step.name}</li>`
-  )).join("");
+  els.shopSell.innerHTML = `
+    <p class="eyebrow">판매</p>
+    <h3>${escapeHtml(view.name)} +${view.enhance}</h3>
+    <p class="shop-price">${view.canSell ? view.priceText : "아직 값을 매길 수 없다"}</p>
+    <p>${view.canSell ? "팔면 골드를 받고, 손은 녹슨 단검으로 돌아간다." : "한 번은 더 벼려야 값이 생긴다."}</p>
+    <div class="sell-actions">
+      <button type="button" data-sell ${view.canSell && !busy ? "" : "disabled"}>${view.canSell ? "판매하기" : "판매 불가"}</button>
+    </div>
+  `;
 
   els.log.innerHTML = view.log.length
     ? view.log.map((entry) => (
@@ -270,7 +277,9 @@ function escapeHtml(value) {
 function syncLocks(view = getView(state)) {
   const modalOpen = !els.modal.hidden || !els.ceremony.hidden || !els.intro.hidden;
   els.enhance.disabled = busy || modalOpen || !view.canEnhance;
-  els.sell.disabled = busy || modalOpen || !view.canSell;
+  els.sell.disabled = busy || modalOpen;
+  const shopSell = els.shopSell.querySelector("[data-sell]");
+  if (shopSell) shopSell.disabled = busy || modalOpen || !view.canSell;
   els.reset.disabled = busy || modalOpen;
   els.addons.querySelectorAll("button").forEach((button) => {
     if (busy || modalOpen) button.disabled = true;
@@ -318,7 +327,7 @@ async function present(event) {
     audio.unlock();
     audio.strike();
     sword.play("strike");
-    shake(event.type === "destroy");
+    shake(event.type === "destroy" || event.type === "great");
     await hold(240);
 
     if (event.type === "destroy") {
@@ -334,6 +343,10 @@ async function present(event) {
     } else if (event.type === "great") {
       audio.leap();
       sword.play("great");
+      els.greatFx.hidden = false;
+      els.greatFx.classList.remove("play");
+      void els.greatFx.offsetWidth;
+      els.greatFx.classList.add("play");
     } else if (event.type === "evolve") {
       audio.evolve();
       sword.play("evolve");
@@ -343,6 +356,7 @@ async function present(event) {
     }
 
     particles.burst(event.type);
+    if (event.type === "great") window.setTimeout(() => particles.burst("great"), pace(160));
     flash(event.type);
     if (!event.ceremony) showImpact(event.impact, event.type);
     render();
@@ -354,13 +368,15 @@ async function present(event) {
       els.ceremonyTitle.textContent = event.ceremony.title;
       els.ceremonySub.textContent = event.ceremony.sub;
       syncLocks();
-      await hold(event.type === "great" ? 2800 : event.type === "evolve" ? 2400 : 2100);
+      await hold(event.type === "great" ? 3400 : event.type === "evolve" ? 2400 : 2100);
     } else {
       await hold(event.type === "guarded" ? 900 : 720);
     }
   } finally {
     hideImpact();
     els.cracks.hidden = true;
+    els.greatFx.hidden = true;
+    els.greatFx.classList.remove("play");
     els.ceremony.hidden = true;
     busy = false;
     render();
@@ -573,7 +589,10 @@ function closeShop() {
 
 function bind() {
   els.enhance.addEventListener("click", () => { actEnhance(); });
-  els.sell.addEventListener("click", actSell);
+  els.sell.addEventListener("click", () => {
+    audio.unlock();
+    setShop(true);
+  });
   els.mute.addEventListener("click", () => {
     state = setMuted(state, !state.muted);
     audio.setMuted(state.muted);
@@ -614,6 +633,10 @@ function bind() {
   els.addonClose.addEventListener("click", closeShop);
   els.shop.addEventListener("click", (event) => {
     if (event.target === els.shop) closeShop();
+  });
+  els.shopSell.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-sell]")) return;
+    actSell();
   });
   els.addons.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-addon]");
@@ -660,12 +683,16 @@ function bind() {
       toggleVault();
       return;
     }
+    if ((event.key === "s" || event.key === "S") && chord) {
+      closeVault();
+      if (els.shop.hidden) setShop(true);
+      else actSell();
+      return;
+    }
     if (!els.shop.hidden || !els.vault.hidden || !els.modal.hidden) return;
     if (event.code === "Space" && !typing) {
       event.preventDefault();
       actEnhance();
-    } else if ((event.key === "s" || event.key === "S") && !event.metaKey && !event.ctrlKey && !typing) {
-      actSell();
     } else if ((event.key === "p" || event.key === "P") && els.modal.hidden) {
       openSheet();
     }
