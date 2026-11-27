@@ -797,6 +797,14 @@ button:focus-visible,
   height: 100%;
   object-fit: cover;
   object-position: center;
+  transform-origin: 50% 68%;
+  animation: keeper-idle 6.4s ease-in-out infinite;
+}
+
+@keyframes keeper-idle {
+  0%, 100% { transform: scale(1.03) rotate(0deg); }
+  45% { transform: scale(1.055) rotate(-0.35deg); }
+  72% { transform: scale(1.038) rotate(0.22deg); }
 }
 
 @media (max-width: 860px) {
