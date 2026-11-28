@@ -73,22 +73,24 @@ export function createParticles(canvas) {
   }
 
   function burst(kind) {
-    const count = kind === "great" ? 96 : kind === "destroy" || kind === "evolve" ? 36 : 18;
+    const alarm = kind === "guarded";
+    const count = kind === "great" ? 96 : kind === "destroy" || alarm || kind === "evolve" ? 36 : 18;
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
-      const speed = 40 + Math.random() * 90;
+      const speed = (alarm ? 70 : 40) + Math.random() * (alarm ? 140 : 90);
       motes.push({
         x: width * 0.5,
         y: height * 0.42,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        life: 0.45 + Math.random() * 0.45,
+        life: (alarm ? 0.7 : 0.45) + Math.random() * (alarm ? 0.55 : 0.45),
         age: 0,
-        size: 1.6 + Math.random() * 2.2,
+        size: (alarm ? 2.8 : 1.6) + Math.random() * (alarm ? 3.4 : 2.2),
         square: kind === "fail",
         prism: kind === "evolve" || kind === "great",
         hue: Math.random() * 360,
         burst: true,
+        paint: alarm ? "255, 248, 220" : "",
       });
     }
   }
@@ -119,7 +121,9 @@ export function createParticles(canvas) {
       mote.vx *= mote.burst ? 0.98 : 1;
       const t = 1 - mote.age / mote.life;
       const alpha = mode.alpha * t * (mote.burst ? 1.4 : 1);
-      if (mote.prism) {
+      if (mote.paint) {
+        ctx.fillStyle = `rgba(${mote.paint}, ${Math.min(1, alpha * 1.8)})`;
+      } else if (mote.prism) {
         ctx.fillStyle = `hsla(${(mote.hue + now / 20) % 360}, 80%, 72%, ${alpha})`;
       } else {
         ctx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;

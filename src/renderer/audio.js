@@ -101,8 +101,11 @@ export function createAudio() {
       tone({ freq: 168, dur: 0.4, type: "sawtooth", gain: 0.02, slide: 46 });
     },
     guard() {
-      tone({ freq: 880, dur: 0.12, gain: 0.05 });
-      tone({ freq: 1320, dur: 0.18, gain: 0.04, delay: 0.05 });
+      noise({ dur: 0.32, gain: 0.12, freq: 1600, type: "bandpass" });
+      tone({ freq: 740, dur: 0.16, type: "sawtooth", gain: 0.04, slide: 220 });
+      tone({ freq: 880, dur: 0.2, gain: 0.08 });
+      tone({ freq: 1320, dur: 0.24, gain: 0.07, delay: 0.06 });
+      tone({ freq: 1760, dur: 0.3, gain: 0.06, delay: 0.12 });
     },
     evolve() {
       [262, 392, 523, 784].forEach((freq, index) => {

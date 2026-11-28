@@ -333,7 +333,8 @@ export function enhance(prev, rng = Math.random) {
   if (outcome === "destroy" && state.charges > 0) {
     state.charges -= 1;
     state.stats.guarded += 1;
-    const message = `수호 · 부적이 대신 갈라졌다. 남은 수호 ${state.charges}회`;
+    const left = state.charges;
+    const message = `수호 · 부적이 대신 갈라졌다. 남은 수호 ${left}회`;
     pushLog(state, "guarded", message);
     return {
       state,
@@ -341,8 +342,14 @@ export function enhance(prev, rng = Math.random) {
         type: "guarded",
         message,
         impact: "수호",
-        ceremony: null,
-        charges: state.charges,
+        ceremony: {
+          kicker: "수호",
+          title: left > 0 ? "수호가 하나 줄었다" : "수호가 모두 깨졌다",
+          sub: left > 0
+            ? `부적이 대신 갈라졌다. 남은 수호 ${left}회.`
+            : "부적이 모두 깨졌다. 다음 파괴는 막을 수 없다.",
+        },
+        charges: left,
         cost,
       },
     };

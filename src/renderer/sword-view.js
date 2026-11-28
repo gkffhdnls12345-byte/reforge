@@ -50,7 +50,7 @@ export function createSwordView(root) {
     void root.offsetWidth;
     root.classList.add(kind);
     window.clearTimeout(clearTimer);
-    const life = kind === "destroy" || kind === "evolve" || kind === "great" ? 1400 : 720;
+    const life = kind === "destroy" || kind === "guard" || kind === "evolve" || kind === "great" ? 1400 : 720;
     clearTimer = window.setTimeout(() => root.classList.remove(kind), life);
   }
 

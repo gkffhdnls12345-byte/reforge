@@ -335,9 +335,10 @@ function syncLocks(view = getView(state)) {
 
 function flash(kind) {
   els.flash.className = `flash ${kind} on`;
+  const life = kind === "guarded" ? 1200 : 560;
   window.setTimeout(() => {
     els.flash.className = "flash";
-  }, pace(560));
+  }, pace(life));
 }
 
 function showImpact(word, kind) {
@@ -369,7 +370,7 @@ async function present(event) {
     audio.unlock();
     audio.strike();
     sword.play("strike");
-    shake(event.type === "destroy" || event.type === "great");
+    shake(event.type === "destroy" || event.type === "great" || event.type === "guarded");
     await hold(240);
 
     if (event.type === "destroy") {
@@ -398,10 +399,13 @@ async function present(event) {
     }
 
     particles.burst(event.type);
-    if (event.type === "great") window.setTimeout(() => particles.burst("great"), pace(160));
+    if (event.type === "great" || event.type === "guarded") {
+      window.setTimeout(() => particles.burst(event.type), pace(160));
+    }
     flash(event.type);
     if (!event.ceremony) showImpact(event.impact, event.type);
     render();
+    if (event.type === "guarded") els.guard.classList.add("is-spent");
 
     if (event.ceremony) {
       els.ceremony.hidden = false;
@@ -422,6 +426,10 @@ async function present(event) {
     els.ceremony.hidden = true;
     busy = false;
     render();
+    if (event.type === "guarded") {
+      els.guard.classList.add("is-spent");
+      window.setTimeout(() => els.guard.classList.remove("is-spent"), pace(1100));
+    }
   }
 }
 
