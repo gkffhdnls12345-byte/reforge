@@ -837,7 +837,7 @@ export const STAGES = [
     name: "세계를 닫는 검",
     short: "폐계검",
     epithet: "이제 위가 없다",
-    lore: "흰 날에 금 장식이 겹겹이 올라와 있다. 판매가는 6억 골드. 더 위는 없다.",
+    lore: "흰 날에 금 장식이 겹겹이 올라와 있다. 판매가는 5억 골드. 더 위는 없다.",
     variant: "close",
     aura: "gleam",
     blade: "#f7f4ec",
