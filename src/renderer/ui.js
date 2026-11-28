@@ -231,10 +231,10 @@ function render() {
     <p class="eyebrow">판매</p>
     <h3>${escapeHtml(view.name)} +${view.enhance}</h3>
     <p class="shop-price">${view.canSell ? view.priceText : "아직 값을 매길 수 없다"}</p>
-    <p>${view.canSell ? "팔면 골드를 받고, 손은 녹슨 단검으로 돌아간다." : "한 번은 더 벼려야 값이 생긴다."}</p>
     <div class="sell-actions">
       <button type="button" data-sell ${view.canSell && !busy ? "" : "disabled"}>${view.canSell ? "판매하기" : "판매 불가"}</button>
     </div>
+    <div class="sell-offer" aria-hidden="true"><div class="offer-blade" data-offer></div></div>
   `;
 
   els.log.innerHTML = view.log.length
@@ -278,6 +278,7 @@ function render() {
   }
   els.vaultList.innerHTML = pegs.join("");
   paintSword(els.vaultNow.querySelector("[data-held]"), view.stage, view.enhance);
+  paintSword(els.shopSell.querySelector("[data-offer]"), view.stage, view.enhance);
   els.vaultList.querySelectorAll(".hung").forEach((node) => {
     paintSword(node, Number(node.dataset.stage), Number(node.dataset.enhance));
   });

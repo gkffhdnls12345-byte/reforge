@@ -754,10 +754,43 @@ button:focus-visible,
 }
 
 .shop-sell {
+  position: relative;
   padding: 14px 14px 16px;
   background: #100e0c;
   border: 1px solid rgba(226, 182, 87, 0.28);
 }
+
+.sell-offer {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: min(52%, 380px);
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+.offer-blade {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100cqh, 50cqw);
+  height: calc(min(100cqh, 50cqw) * 2);
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.offer-blade.sword-rig {
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  display: block;
+}
+
+.offer-blade .back,
+.offer-blade .aura-glow,
+.offer-blade .rays { display: none; }
 
 .shop-sell h3 {
   margin: 2px 0 0;
@@ -911,6 +944,7 @@ button:focus-visible,
 @media (max-width: 860px) {
   .shop-body { grid-template-columns: 1fr; }
   .shop-keeper { min-height: 40vh; }
+  .sell-offer { width: min(38%, 150px); }
 }
 
 .vault-now {
