@@ -814,7 +814,7 @@ button:focus-visible,
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: 22%;
+  bottom: 24%;
   width: 50%;
   height: auto;
   transform-origin: 50% 72%;
