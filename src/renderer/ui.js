@@ -412,7 +412,7 @@ async function present(event) {
       syncLocks();
       await hold(event.type === "great" ? 3400 : event.type === "evolve" ? 2400 : 2100);
     } else {
-      await hold(event.type === "guarded" ? 900 : 720);
+      await hold(160);
     }
   } finally {
     hideImpact();
