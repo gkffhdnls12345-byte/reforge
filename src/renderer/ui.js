@@ -526,7 +526,7 @@ function actBuy(id) {
 function paintCodex(view = getView(state)) {
   els.codexList.innerHTML = view.codex.map((entry) => {
     const figure = entry.known
-      ? `<div class="codex-blade" data-stage="${entry.index}"></div>`
+      ? `<button type="button" class="look" data-stage="${entry.index}" data-enhance="5" data-label="${escapeHtml(entry.name)}" aria-label="${escapeHtml(entry.name)} 크게 보기"><div class="codex-blade" data-stage="${entry.index}"></div></button>`
       : `<div class="unknown">???</div>`;
     const name = entry.known ? escapeHtml(entry.name) : "???";
     return `<article class="entry" data-known="${entry.known ? "true" : "false"}">
@@ -709,6 +709,10 @@ function bind() {
     if (sold && !sold.disabled) actSellStored(sold.dataset.sellStored);
     if (take || sold) return;
     const look = event.target.closest("[data-stage]");
+    if (look) openInspect(look.dataset.stage, look.dataset.enhance, look.dataset.label);
+  });
+  els.codexList.addEventListener("click", (event) => {
+    const look = event.target.closest(".look");
     if (look) openInspect(look.dataset.stage, look.dataset.enhance, look.dataset.label);
   });
   els.inspect.addEventListener("click", closeInspect);

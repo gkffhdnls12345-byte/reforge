@@ -979,7 +979,8 @@ button.look {
 }
 
 button.held-stage:hover .lie-frame,
-button.look:hover .hung {
+button.look:hover .hung,
+button.look:hover .codex-blade {
   filter: brightness(1.15);
 }
 
@@ -1130,6 +1131,7 @@ button.look:hover .hung {
 }
 
 .entry[data-known="false"] { border-style: dashed; }
+.entry > button.look { flex: none; }
 
 .entry .codex-blade,
 .entry .unknown {
