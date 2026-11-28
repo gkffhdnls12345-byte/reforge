@@ -851,9 +851,10 @@ button:focus-visible,
 .keeper-stage {
   position: absolute;
   left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  width: max(100cqw, calc(100cqh * 3 / 4));
+  top: 0;
+  translate: -50% 0;
+  /* 그림 아래 30%는 바닥이다. 그 선이 칸 바닥에 오게 키워서 바닥은 가리고, 잘리던 머리 위를 보여 준다. */
+  width: max(100cqw, calc(100cqh / 0.7 * 3 / 4));
   aspect-ratio: 3 / 4;
 }
 
