@@ -849,7 +849,7 @@ button:focus-visible,
   image-rendering: pixelated;
 }
 
-.kf-inhale,
+.kf-b,
 .kf-blink {
   position: absolute;
   left: 0;
@@ -857,8 +857,11 @@ button:focus-visible,
   opacity: 0;
 }
 
-.kf-inhale { animation: keeper-inhale 3.2s steps(1, end) infinite; }
-.kf-blink { z-index: 1; animation: keeper-blink 3.2s steps(1, end) infinite; }
+.kf-b1 { animation: breath-b1 3.2s steps(1, end) infinite; }
+.kf-b2 { animation: breath-b2 3.2s steps(1, end) infinite; }
+.kf-b3 { animation: breath-b3 3.2s steps(1, end) infinite; }
+.kf-b4 { animation: breath-b4 3.2s steps(1, end) infinite; }
+.kf-blink { z-index: 1; animation: keeper-blink 6.4s steps(1, end) infinite; }
 
 .keeper-frame {
   position: absolute;
@@ -870,15 +873,39 @@ button:focus-visible,
   image-rendering: pixelated;
 }
 
-@keyframes keeper-inhale {
-  0%, 46% { opacity: 1; }
-  47%, 100% { opacity: 0; }
+@keyframes breath-b1 {
+  0%, 12.4% { opacity: 0; }
+  12.5%, 24.9% { opacity: 1; }
+  25%, 87.4% { opacity: 0; }
+  87.5%, 100% { opacity: 1; }
+}
+
+@keyframes breath-b2 {
+  0%, 24.9% { opacity: 0; }
+  25%, 37.4% { opacity: 1; }
+  37.5%, 74.9% { opacity: 0; }
+  75%, 87.4% { opacity: 1; }
+  87.5%, 100% { opacity: 0; }
+}
+
+@keyframes breath-b3 {
+  0%, 37.4% { opacity: 0; }
+  37.5%, 49.9% { opacity: 1; }
+  50%, 62.4% { opacity: 0; }
+  62.5%, 74.9% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+
+@keyframes breath-b4 {
+  0%, 49.9% { opacity: 0; }
+  50%, 62.4% { opacity: 1; }
+  62.5%, 100% { opacity: 0; }
 }
 
 @keyframes keeper-blink {
-  0%, 70% { opacity: 0; }
-  71%, 76% { opacity: 1; }
-  77%, 100% { opacity: 0; }
+  0%, 51.4% { opacity: 0; }
+  51.5%, 53.9% { opacity: 1; }
+  54%, 100% { opacity: 0; }
 }
 
 @media (max-width: 860px) {
