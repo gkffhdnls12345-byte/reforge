@@ -222,12 +222,15 @@ function render() {
   }
 
   els.shopSell.innerHTML = `
-    <p class="eyebrow">판매</p>
-    <h3>${escapeHtml(view.name)} +${view.enhance}</h3>
-    <p class="shop-price">${view.canSell ? view.priceText : "아직 값을 매길 수 없다"}</p>
-    <p>${view.canSell ? "팔면 골드를 받고, 손은 녹슨 단검으로 돌아간다." : "한 번은 더 벼려야 값이 생긴다."}</p>
-    <div class="sell-actions">
-      <button type="button" data-sell ${view.canSell && !busy ? "" : "disabled"}>${view.canSell ? "판매하기" : "판매 불가"}</button>
+    <div class="held-stage"><div class="lie-frame"><div class="lie-blade" data-offer></div></div></div>
+    <div class="sell-copy">
+      <p class="eyebrow">판매</p>
+      <h3>${escapeHtml(view.name)} +${view.enhance}</h3>
+      <p class="shop-price">${view.canSell ? view.priceText : "아직 값을 매길 수 없다"}</p>
+      <p>${view.canSell ? "팔면 골드를 받고, 손은 녹슨 단검으로 돌아간다." : "한 번은 더 벼려야 값이 생긴다."}</p>
+      <div class="sell-actions">
+        <button type="button" data-sell ${view.canSell && !busy ? "" : "disabled"}>${view.canSell ? "판매하기" : "판매 불가"}</button>
+      </div>
     </div>
   `;
 
@@ -242,13 +245,13 @@ function render() {
   els.vaultLead.textContent = `벽에 걸어 둔 칼은 강화해도 부서지지 않는다. ${view.vaultCount} / ${view.vaultLimit}`;
   els.codexLead.textContent = `손에 쥐어 본 칼 ${view.knownCount} / ${view.stageCount}`;
   els.vaultNow.innerHTML = `
-    <div class="held-blade" data-held></div>
-    <div>
+    <div class="held-stage"><div class="lie-frame"><div class="lie-blade" data-held></div></div></div>
+    <div class="held-copy">
       <p class="eyebrow">지금 든 칼</p>
       <h3>${escapeHtml(view.name)} +${view.enhance}</h3>
       <p>걸면 이 칼은 벽에 남고, 손은 녹슨 단검으로 돌아간다.</p>
+      <button type="button" class="store" data-store ${view.canStore && !busy ? "" : "disabled"}>${view.storeLabel}</button>
     </div>
-    <button type="button" class="store" data-store ${view.canStore && !busy ? "" : "disabled"}>${view.storeLabel}</button>
   `;
   const pegs = view.vault.map((item) => `
     <article class="peg">
@@ -268,6 +271,7 @@ function render() {
   }
   els.vaultList.innerHTML = pegs.join("");
   paintSword(els.vaultNow.querySelector("[data-held]"), view.stage, view.enhance);
+  paintSword(els.shopSell.querySelector("[data-offer]"), view.stage, view.enhance);
   els.vaultList.querySelectorAll(".hung").forEach((node) => {
     paintSword(node, Number(node.dataset.stage), Number(node.dataset.enhance));
   });

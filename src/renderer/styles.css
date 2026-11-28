@@ -732,10 +732,13 @@ button:focus-visible,
 }
 
 .shop-sell {
-  padding: 14px 14px 16px;
+  padding: 0;
   background: #100e0c;
   border: 1px solid rgba(226, 182, 87, 0.28);
+  overflow: hidden;
 }
+
+.sell-copy { padding: 12px 14px 16px; }
 
 .shop-sell h3 {
   margin: 2px 0 0;
@@ -842,13 +845,54 @@ button:focus-visible,
 }
 
 .vault-now {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.8fr);
+  gap: 8px 18px;
   align-items: center;
-  gap: 16px;
-  padding: 12px 14px;
+  padding: 0;
+  overflow: hidden;
   background: #100e0c;
   border: 1px solid rgba(226, 182, 87, 0.28);
+}
+
+.held-copy { padding: 16px 16px 16px 0; }
+
+.held-stage {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.lie-frame {
+  position: relative;
+  width: 100cqw;
+  height: min(340px, 50cqw);
+  overflow: hidden;
+}
+
+.lie-blade {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(340px, 50cqw);
+  height: calc(min(340px, 50cqw) * 2);
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.lie-blade.sword-rig {
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  display: block;
+}
+
+.lie-blade .back,
+.lie-blade .aura-glow,
+.lie-blade .rays { display: none; }
+
+@media (max-width: 720px) {
+  .vault-now { grid-template-columns: 1fr; }
+  .held-copy { padding: 4px 14px 16px; }
 }
 
 .vault-now h3 {
@@ -904,18 +948,15 @@ button:focus-visible,
   color: var(--muted);
 }
 
-.held-blade,
 .hung,
 .codex-blade {
   position: relative;
   flex: none;
 }
 
-.held-blade { width: 72px; height: 128px; }
 .hung { width: 108px; height: 210px; margin: 6px auto 0; transform: rotate(180deg); }
 .codex-blade { width: 100%; height: 176px; }
 
-.held-blade.sword-rig,
 .hung.sword-rig,
 .codex-blade.sword-rig {
   position: relative;
