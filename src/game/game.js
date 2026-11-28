@@ -84,6 +84,7 @@ export function createInitialState() {
     seen: blankSeen(),
     introSeen: false,
     muted: false,
+    volume: 55,
   };
 }
 
@@ -212,7 +213,13 @@ export function hydrate(raw) {
   } else {
     state.introSeen = Boolean(raw.introSeen);
   }
-  state.muted = Boolean(raw.muted);
+  if (raw.volume == null) {
+    state.muted = Boolean(raw.muted);
+    state.volume = state.muted ? 0 : 55;
+  } else {
+    state.volume = clampInt(raw.volume, 0, 100);
+    state.muted = state.volume === 0;
+  }
 
   for (const addon of ADDONS) {
     const saved = raw.addons && typeof raw.addons === "object" ? raw.addons[addon.id] : 0;
@@ -271,15 +278,21 @@ export function dismissIntro(prev) {
 }
 
 export function setMuted(prev, muted) {
+  return setVolume(prev, muted ? 0 : (prev.volume > 0 ? prev.volume : 55));
+}
+
+export function setVolume(prev, volume) {
   const state = structuredClone(prev);
-  state.muted = Boolean(muted);
+  state.volume = clampInt(volume, 0, 100);
+  state.muted = state.volume === 0;
   return state;
 }
 
 export function resetProgress(prev) {
   const state = createInitialState();
   state.introSeen = true;
-  state.muted = Boolean(prev.muted);
+  state.volume = clampInt(prev.volume, 0, 100);
+  state.muted = state.volume === 0;
   pushLog(state, "reset", "대장간을 비우고 처음부터 다시 시작한다.");
   return state;
 }
@@ -754,6 +767,7 @@ export function getView(state) {
     log: state.log,
     introSeen: state.introSeen,
     muted: state.muted,
+    volume: state.volume,
     stageLabel: `${state.stage + 1}단계 / ${STAGE_COUNT}단계`,
     watermark: String(state.stage + 1).padStart(2, "0"),
   };

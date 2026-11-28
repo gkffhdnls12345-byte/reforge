@@ -17,7 +17,7 @@ import {
   resetProgress,
   sell,
   sellStored,
-  setMuted,
+  setVolume,
   storeSword,
   takeSword,
 } from "../game/game.js";
@@ -39,7 +39,8 @@ const els = {
   settingsOpen: $("settings-open"),
   settingsClose: $("settings-close"),
   soundNote: $("sound-note"),
-  mute: $("mute"),
+  volume: $("volume"),
+  volumeRead: $("volume-read"),
   reset: $("reset"),
   resetGame: $("reset-game"),
   shopSell: $("shop-sell"),
@@ -185,10 +186,11 @@ function render() {
   els.gold.title = view.goldExact;
   els.plaque.title = view.goldExact;
   els.lifetime.textContent = `최고 ${view.bestLabel}  ·  시도 ${view.stats.attempts.toLocaleString("ko-KR")}  ·  파괴 ${view.stats.destroys.toLocaleString("ko-KR")}`;
-  els.mute.textContent = view.muted ? "소리 꺼짐" : "소리 켜짐";
-  els.soundNote.textContent = view.muted
-    ? "지금은 조용하다. 켜면 망치 소리가 돌아온다."
-    : "망치와 대장간의 소리가 난다.";
+  els.volume.value = String(view.volume);
+  els.volumeRead.textContent = String(view.volume);
+  els.soundNote.textContent = view.volume === 0
+    ? "지금은 조용하다. 막대를 올리면 망치 소리가 돌아온다."
+    : `소리 크기 ${view.volume}. 강화할 때 작은 쇳소리가 난다.`;
   els.live.textContent = view.log[0]?.message ?? "";
 
   els.pips.innerHTML = Array.from({ length: view.maxEnhance }, (_, index) => (
@@ -323,7 +325,7 @@ function syncLocks(view = getView(state)) {
   if (shopSell) shopSell.disabled = busy || modalOpen || !view.canSell;
   els.reset.disabled = busy || modalOpen;
   els.resetGame.disabled = busy || modalOpen;
-  els.mute.disabled = busy || modalOpen;
+  els.volume.disabled = busy || modalOpen;
   els.addons.querySelectorAll("button").forEach((button) => {
     if (busy || modalOpen) button.disabled = true;
   });
@@ -588,7 +590,7 @@ function openGameReset() {
     cancel: "돌아간다",
     onOk: () => {
       state = resetGame();
-      audio.setMuted(false);
+      audio.setVolume(state.volume);
       persist();
       closeRooms();
       render();
@@ -664,11 +666,17 @@ function bind() {
     toggleRoom("settings");
   });
   els.settingsClose.addEventListener("click", closeRooms);
-  els.mute.addEventListener("click", () => {
-    state = setMuted(state, !state.muted);
-    audio.setMuted(state.muted);
+  els.volume.addEventListener("input", () => {
+    state = setVolume(state, Number(els.volume.value));
+    audio.setVolume(state.volume);
+    els.volumeRead.textContent = String(state.volume);
+    els.soundNote.textContent = state.volume === 0
+      ? "지금은 조용하다. 막대를 올리면 망치 소리가 돌아온다."
+      : `소리 크기 ${state.volume}. 강화할 때 작은 쇳소리가 난다.`;
     persist();
-    render();
+  });
+  els.volume.addEventListener("change", () => {
+    if (state.volume > 0) audio.strike();
   });
   els.reset.addEventListener("click", openReset);
   els.resetGame.addEventListener("click", openGameReset);
@@ -777,7 +785,7 @@ function boot() {
   sword = createSwordView($("sword"));
   particles = createParticles($("particles"));
   state = hydrate(loadRaw());
-  audio.setMuted(state.muted);
+  audio.setVolume(state.volume);
   persist();
   bind();
   els.introTitle.textContent = `녹슨 단검 한 자루. 주머니에는 ${formatGold(START_GOLD).replace(" G", "")} 골드.`;

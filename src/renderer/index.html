@@ -172,9 +172,12 @@
           <article class="settings-row">
             <div>
               <h3>소리</h3>
-              <p id="sound-note">망치와 대장간의 소리.</p>
+              <p id="sound-note">망치와 대장간의 소리. 0이면 조용하다.</p>
             </div>
-            <button type="button" id="mute">소리 켜짐</button>
+            <label class="volume">
+              <input id="volume" type="range" min="0" max="100" step="1" value="55" aria-label="소리 크기" />
+              <strong id="volume-read">55</strong>
+            </label>
           </article>
           <article class="settings-row">
             <div>

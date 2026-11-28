@@ -695,6 +695,28 @@ button:focus-visible,
   font-size: 14px;
 }
 
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  min-width: min(240px, 100%);
+}
+
+.volume strong {
+  width: 2.2em;
+  text-align: right;
+  color: var(--gold-2);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+
+.volume input[type="range"] {
+  width: min(180px, 46vw);
+  accent-color: #e2b657;
+  cursor: pointer;
+}
+
 .settings-row button.wipe {
   border-color: rgba(255, 122, 104, 0.75);
   color: #ffb2a8;

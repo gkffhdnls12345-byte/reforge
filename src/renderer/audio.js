@@ -7,16 +7,20 @@ export function createAudio() {
   let ctx = null;
   let master = null;
   let noiseBuffer = null;
-  let muted = false;
+  let level = 0.55;
+
+  function applyLevel() {
+    if (master) master.gain.value = level * 0.32;
+  }
 
   function context() {
-    if (muted) return null;
+    if (level <= 0) return null;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!ctx) {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = 0.2;
+      applyLevel();
       master.connect(ctx.destination);
       const seconds = 1;
       noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
@@ -65,15 +69,22 @@ export function createAudio() {
   }
 
   return {
+    setVolume(percent) {
+      const next = Number(percent);
+      level = Number.isFinite(next) ? Math.min(1, Math.max(0, next / 100)) : 0;
+      applyLevel();
+    },
     setMuted(value) {
-      muted = Boolean(value);
+      if (value) this.setVolume(0);
+      else if (level <= 0) this.setVolume(55);
     },
     unlock() {
       context();
     },
     strike() {
-      noise({ dur: 0.12, gain: 0.12, freq: 1400 });
-      tone({ freq: 120, dur: 0.16, type: "triangle", gain: 0.1, slide: 70 });
+      noise({ dur: 0.03, gain: 0.028, freq: 2400, type: "highpass" });
+      tone({ freq: 1760, dur: 0.05, type: "triangle", gain: 0.035, slide: 1100 });
+      tone({ freq: 620, dur: 0.08, type: "sine", gain: 0.03, slide: 340 });
     },
     success() {
       tone({ freq: 523, dur: 0.12, gain: 0.06 });
