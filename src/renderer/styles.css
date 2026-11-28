@@ -885,6 +885,23 @@ button:focus-visible,
   min-width: 0;
 }
 
+button.look {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.held-stage:hover .lie-frame,
+button.look:hover .hung {
+  filter: brightness(1.15);
+}
+
 .lie-frame {
   position: relative;
   width: 100cqw;
@@ -1149,6 +1166,62 @@ button:focus-visible,
 .flash.evolve { background: radial-gradient(circle at 32% 42%, rgba(255, 250, 240, 0.55), transparent 56%); }
 .flash.great { background: radial-gradient(circle at 32% 42%, rgba(255, 236, 170, 0.72), transparent 58%); }
 .flash.sell { background: radial-gradient(circle at 70% 30%, rgba(226, 182, 87, 0.28), transparent 50%); }
+
+.inspect {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  cursor: pointer;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left 18px top 18px / 22px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left 18px top 18px / 1px 22px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right 18px top 18px / 22px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right 18px top 18px / 1px 22px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left 18px bottom 18px / 22px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left 18px bottom 18px / 1px 22px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right 18px bottom 18px / 22px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right 18px bottom 18px / 1px 22px no-repeat,
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 58%),
+    radial-gradient(980px 560px at 28% 40%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 68%),
+    linear-gradient(180deg, #2a2118, #14110e);
+}
+
+.inspect-stage {
+  position: relative;
+  min-height: 0;
+}
+
+#inspect-sword.sword-rig {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+#inspect-sword.sword-rig svg {
+  width: auto;
+  height: min(72vh, 680px);
+}
+
+.inspect-caption {
+  padding: 0 24px 28px;
+  text-align: center;
+}
+
+.inspect-caption h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 36px;
+}
+
+.inspect-caption p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  font-size: 13px;
+}
 
 .ceremony, .modal, .intro {
   position: fixed;

@@ -84,6 +84,10 @@ const els = {
   vaultNow: $("vault-now"),
   vaultList: $("vault-list"),
   vaultLead: $("vault-lead"),
+  inspect: $("inspect"),
+  inspectSword: $("inspect-sword"),
+  inspectName: $("inspect-name"),
+  inspectMark: $("inspect-mark"),
   codex: $("codex"),
   codexOpen: $("codex-open"),
   codexCount: $("codex-count"),
@@ -245,7 +249,9 @@ function render() {
   els.vaultLead.textContent = `벽에 걸어 둔 칼은 강화해도 부서지지 않는다. ${view.vaultCount} / ${view.vaultLimit}`;
   els.codexLead.textContent = `손에 쥐어 본 칼 ${view.knownCount} / ${view.stageCount}`;
   els.vaultNow.innerHTML = `
-    <div class="held-stage"><div class="lie-frame"><div class="lie-blade" data-held></div></div></div>
+    <button type="button" class="held-stage look" data-stage="${view.stage}" data-enhance="${view.enhance}" data-label="${escapeHtml(view.name)} +${view.enhance}" aria-label="지금 든 칼 크게 보기">
+      <div class="lie-frame"><div class="lie-blade" data-held></div></div>
+    </button>
     <div class="held-copy">
       <p class="eyebrow">지금 든 칼</p>
       <h3>${escapeHtml(view.name)} +${view.enhance}</h3>
@@ -256,7 +262,9 @@ function render() {
   const pegs = view.vault.map((item) => `
     <article class="peg">
       <div class="hook"></div>
-      <div class="hung" data-stage="${item.stage}" data-enhance="${item.enhance}"></div>
+      <button type="button" class="look" data-stage="${item.stage}" data-enhance="${item.enhance}" data-label="${escapeHtml(item.label)}" aria-label="${escapeHtml(item.label)} 크게 보기">
+        <div class="hung" data-stage="${item.stage}" data-enhance="${item.enhance}"></div>
+      </button>
       <h3>${escapeHtml(item.label)}</h3>
       <p>${item.stageLabel} · 수호 ${item.charges}</p>
       <p class="price">${item.priceText}</p>
@@ -633,6 +641,18 @@ function closeRooms() {
   showRoom("forge");
 }
 
+function openInspect(stageIndex, enhance, label) {
+  if (busy || !els.ceremony.hidden || !els.modal.hidden) return;
+  els.inspectName.textContent = label;
+  els.inspectMark.textContent = String(Number(stageIndex) + 1).padStart(2, "0");
+  paintSword(els.inspectSword, Number(stageIndex), Number(enhance));
+  els.inspect.hidden = false;
+}
+
+function closeInspect() {
+  els.inspect.hidden = true;
+}
+
 function bind() {
   els.enhance.addEventListener("click", () => { actEnhance(); });
   els.sell.addEventListener("click", () => {
@@ -670,15 +690,23 @@ function bind() {
   els.vaultClose.addEventListener("click", closeRooms);
   els.codexClose.addEventListener("click", closeRooms);
   els.vaultNow.addEventListener("click", (event) => {
-    if (!event.target.closest("[data-store]")) return;
-    actStore();
+    if (event.target.closest("[data-store]")) {
+      actStore();
+      return;
+    }
+    const look = event.target.closest("[data-stage]");
+    if (look) openInspect(look.dataset.stage, look.dataset.enhance, look.dataset.label);
   });
   els.vaultList.addEventListener("click", (event) => {
     const take = event.target.closest("[data-take]");
     const sold = event.target.closest("[data-sell-stored]");
     if (take && !take.disabled) actTake(take.dataset.take);
     if (sold && !sold.disabled) actSellStored(sold.dataset.sellStored);
+    if (take || sold) return;
+    const look = event.target.closest("[data-stage]");
+    if (look) openInspect(look.dataset.stage, look.dataset.enhance, look.dataset.label);
   });
+  els.inspect.addEventListener("click", closeInspect);
   els.shopClose.addEventListener("click", closeRooms);
   els.tabAddon.addEventListener("click", () => setShopTab("addon"));
   els.tabItem.addEventListener("click", () => setShopTab("item"));
@@ -714,6 +742,7 @@ function bind() {
     if (event.key === "Escape") {
       if (!els.ceremony.hidden && skipHold) skipHold();
       else if (!els.modal.hidden) closeModal();
+      else if (!els.inspect.hidden) closeInspect();
       else if (!els.vault.hidden || !els.shop.hidden || !els.codex.hidden || !els.settings.hidden) closeRooms();
       return;
     }
