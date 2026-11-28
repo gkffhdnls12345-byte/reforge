@@ -817,13 +817,29 @@ button:focus-visible,
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: 24%;
-  width: 50%;
-  height: auto;
-  transform-origin: 50% 72%;
-  animation: keeper-breath 4.8s ease-in-out infinite;
+  bottom: 30%;
+  width: 64%;
+  transform: translateX(-50%);
   pointer-events: none;
 }
+
+.keeper-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.kf-inhale,
+.kf-blink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+
+.kf-inhale { animation: keeper-inhale 3.2s steps(1, end) infinite; }
+.kf-blink { z-index: 1; animation: keeper-blink 3.2s steps(1, end) infinite; }
 
 .keeper-frame {
   position: absolute;
@@ -832,11 +848,18 @@ button:focus-visible,
   width: 100%;
   height: 100%;
   pointer-events: none;
+  image-rendering: pixelated;
 }
 
-@keyframes keeper-breath {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(-4px); }
+@keyframes keeper-inhale {
+  0%, 46% { opacity: 1; }
+  47%, 100% { opacity: 0; }
+}
+
+@keyframes keeper-blink {
+  0%, 70% { opacity: 0; }
+  71%, 76% { opacity: 1; }
+  77%, 100% { opacity: 0; }
 }
 
 @media (max-width: 860px) {
