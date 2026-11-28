@@ -754,13 +754,10 @@ button:focus-visible,
 }
 
 .shop-sell {
-  padding: 0;
+  padding: 14px 14px 16px;
   background: #100e0c;
   border: 1px solid rgba(226, 182, 87, 0.28);
-  overflow: hidden;
 }
-
-.sell-copy { padding: 12px 14px 16px; }
 
 .shop-sell h3 {
   margin: 2px 0 0;
