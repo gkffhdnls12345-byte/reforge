@@ -23,8 +23,6 @@ let store;
 let splash = null;
 let game = null;
 let handedOff = false;
-let choiceWaiter = null;
-const updateAbort = new AbortController();
 
 function openStore() {
   store = new Store({
@@ -60,13 +58,6 @@ function fontsourceDir() {
 
 function sendStatus(status) {
   if (splash && !splash.isDestroyed()) splash.webContents.send("splash:status", status);
-}
-
-function resolveChoice(agreed) {
-  if (!choiceWaiter) return;
-  const resolve = choiceWaiter;
-  choiceWaiter = null;
-  resolve(agreed);
 }
 
 function createSplash() {
@@ -158,11 +149,6 @@ if (!app.requestSingleInstanceLock()) {
       event.returnValue = true;
     });
 
-    ipcMain.on("splash:choose", (_event, choice) => {
-      if (choice === "skip") updateAbort.abort();
-      resolveChoice(choice === "login");
-    });
-
     const opening = createSplash();
     await opening.loadFile(path.join(__dirname, "splash.html"));
     if (!splash || splash.isDestroyed()) return;
@@ -174,7 +160,6 @@ if (!app.requestSingleInstanceLock()) {
       bundledDir: path.join(__dirname, ".."),
       bundledSha: readBundledSha(path.join(__dirname, "bundled-revision.json")),
       fontDir: fontsourceDir(),
-      signal: updateAbort.signal,
       onStatus: sendStatus,
     });
 
