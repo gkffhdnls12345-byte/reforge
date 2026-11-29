@@ -111,14 +111,13 @@ button:focus-visible,
 .app.in-lobby {
   padding: 0;
   gap: 0;
-  background: #ffffff;
+  background: var(--bg);
 }
 
 .app.in-lobby::before { display: none; }
 
 .app.in-lobby .top {
-  background: #905f49;
-  padding: 14px 18px 12px;
+  padding: 16px 18px 12px;
 }
 
 .lobby {
@@ -201,6 +200,72 @@ button:focus-visible,
   bottom: 0;
   z-index: 2;
   background: #213576;
+}
+
+.floor-gate {
+  position: absolute;
+  z-index: 4;
+  top: 52px;
+  right: 3.5%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #100e0c;
+  border: 1px solid rgba(226, 182, 87, 0.45);
+  color: var(--gold-2);
+}
+
+.floor-gate p,
+.floor-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.floor-gate button,
+.floor-step button {
+  background: linear-gradient(180deg, #3a2f1d, #221b12);
+  border: 1px solid rgba(246, 215, 138, 0.55);
+  color: var(--gold-2);
+  padding: 8px 12px;
+}
+
+.floor-gate button:disabled,
+.floor-step button:disabled { opacity: 0.4; }
+
+.floor-gate strong,
+.floor-step strong {
+  min-width: 3.2em;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 22px;
+}
+
+.dungeon-body {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: center;
+  min-height: 0;
+}
+
+.floor-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.floor-step strong { font-size: 40px; color: var(--gold-2); }
+
+.dungeon-sword {
+  height: min(52vh, 460px);
+  position: relative;
+}
+
+.dungeon-wait {
+  margin: 8px 0 0;
+  color: var(--muted);
 }
 
 .brand {
@@ -1065,6 +1130,7 @@ button:focus-visible,
 
 @media (max-width: 860px) {
   .shop-body { grid-template-columns: 1fr; }
+  .dungeon-body { grid-template-columns: 1fr; }
   .shop-keeper { min-height: 40vh; }
   .sell-offer { width: min(38%, 150px); }
 }

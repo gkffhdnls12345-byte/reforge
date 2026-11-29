@@ -85,7 +85,13 @@ export function createInitialState() {
     introSeen: false,
     muted: false,
     volume: 55,
+    dungeonCleared: 0,
   };
+}
+
+/** 들어갈 수 있는 가장 높은 층. 1층은 항상 열려 있고, 깬 층의 다음 층까지다. */
+export function maxDungeonFloor(state) {
+  return clampInt(state?.dungeonCleared, 0, 999) + 1;
 }
 
 function blankSeen() {
@@ -254,6 +260,7 @@ export function hydrate(raw) {
     state.stats.goldEarned = Math.floor(state.stats.goldEarned / 100);
     state.stats.goldSpent = Math.floor(state.stats.goldSpent / 100);
   }
+  state.dungeonCleared = clampInt(raw.dungeonCleared, 0, 999);
   state.version = SAVE_VERSION;
   state.stats.bestStage = clampInt(state.stats.bestStage, 0, STAGE_COUNT - 1);
   state.stats.bestEnhance = clampInt(state.stats.bestEnhance, 0, MAX_ENHANCE);

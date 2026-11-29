@@ -5,6 +5,7 @@
  */
 
 import { formatGold } from "../game/economy.js";
+import { eulReul } from "../game/korean.js";
 import {
   START_GOLD,
   buyAddon,
@@ -13,6 +14,7 @@ import {
   formatLogTime,
   getView,
   hydrate,
+  maxDungeonFloor,
   resetGame,
   resetProgress,
   sell,
@@ -77,6 +79,20 @@ const els = {
   lobbyHint: $("lobby-hint"),
   hero: $("hero"),
   leave: $("leave"),
+  floorGate: $("floor-gate"),
+  gateFloorDown: $("gate-floor-down"),
+  gateFloorUp: $("gate-floor-up"),
+  gateFloorLabel: $("gate-floor-label"),
+  gateFloorNote: $("gate-floor-note"),
+  dungeon: $("dungeon"),
+  dungeonTitle: $("dungeon-title"),
+  dungeonLead: $("dungeon-lead"),
+  dungeonClose: $("dungeon-close"),
+  dungeonSword: $("dungeon-sword"),
+  floorDown: $("floor-down"),
+  floorUp: $("floor-up"),
+  floorLabel: $("floor-label"),
+  floorNote: $("floor-note"),
   shop: $("shop"),
   shopClose: $("shop-close"),
   tabAddon: $("tab-addon"),
@@ -122,11 +138,12 @@ const els = {
 let state;
 let audio;
 let sword;
+let dungeonSword;
 let particles;
 let home = "lobby";
 const keys = { left: false, right: false, up: false, down: false };
 const hero = { x: 0, y: 0, vy: 0, placed: false };
-let lobbyHintLock = "";
+let selectedFloor = 1;
 let busy = false;
 let playToken = 0;
 let skipHold = null;
@@ -179,6 +196,7 @@ function render() {
   sword.set(view);
   particles.setTheme(view);
 
+  syncFloorUi();
   els.watermark.textContent = view.watermark;
   els.lore.textContent = view.lore;
   els.stageLabel.textContent = view.stageLabel;
@@ -630,6 +648,7 @@ function showRoom(name) {
   if (next === "lobby" || next === "forge") home = next;
   els.lobby.hidden = next !== "lobby";
   els.forge.hidden = next !== "forge";
+  els.dungeon.hidden = next !== "dungeon";
   els.shop.hidden = next !== "shop";
   els.vault.hidden = next !== "vault";
   els.codex.hidden = next !== "codex";
@@ -641,6 +660,7 @@ function showRoom(name) {
   els.vaultClose.textContent = back;
   els.codexClose.textContent = back;
   els.settingsClose.textContent = back;
+  els.dungeonClose.textContent = back;
   els.vaultOpen.setAttribute("aria-expanded", next === "vault" ? "true" : "false");
   els.codexOpen.setAttribute("aria-expanded", next === "codex" ? "true" : "false");
   els.settingsOpen.setAttribute("aria-expanded", next === "settings" ? "true" : "false");
@@ -649,6 +669,17 @@ function showRoom(name) {
   if (next === "vault") els.vaultClose.focus();
   if (next === "codex") els.codexClose.focus();
   if (next === "settings") els.settingsClose.focus();
+  if (next === "dungeon") {
+    syncFloorUi();
+    dungeonSword.set(getView(state));
+  }
+  if (next !== "lobby") {
+    keys.left = false;
+    keys.right = false;
+    keys.up = false;
+    keys.down = false;
+    hero.vy = 0;
+  }
   if (next === "lobby" && document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
@@ -660,7 +691,7 @@ function roomHidden(name) {
 }
 
 function toggleRoom(name) {
-  showRoom(roomHidden(name) ? name : "forge");
+  showRoom(roomHidden(name) ? name : home);
 }
 
 function closeRooms() {
@@ -709,28 +740,50 @@ function doorUnderHero() {
   return bestOverlap > 8 ? best : "";
 }
 
-function setLobbyHint(text, lock) {
-  lobbyHintLock = lock || "";
-  els.lobbyHint.textContent = text;
+function floorNote(cap) {
+  if (cap <= 1) return "아직 깬 층이 없다. 1층만 들어갈 수 있다.";
+  return `${cap - 1}층까지 깼다. ${cap}층까지 들어갈 수 있다.`;
+}
+
+function syncFloorUi() {
+  const cap = maxDungeonFloor(state);
+  if (selectedFloor > cap) selectedFloor = cap;
+  if (selectedFloor < 1) selectedFloor = 1;
+  const label = `${selectedFloor}층`;
+  const note = floorNote(cap);
+  els.gateFloorLabel.textContent = label;
+  els.floorLabel.textContent = label;
+  els.dungeonTitle.textContent = label;
+  els.gateFloorNote.textContent = `Space · ${label}`;
+  els.floorNote.textContent = note;
+  const view = getView(state);
+  els.dungeonLead.textContent = `${eulReul(view.name)} 들고 ${label}에 들어왔다.`;
+  for (const button of [els.gateFloorDown, els.floorDown]) button.disabled = selectedFloor <= 1;
+  for (const button of [els.gateFloorUp, els.floorUp]) button.disabled = selectedFloor >= cap;
+}
+
+function setSelectedFloor(next) {
+  selectedFloor = next;
+  syncFloorUi();
+  if (!els.dungeon.hidden) dungeonSword.set(getView(state));
 }
 
 function refreshLobbyHint() {
   const door = doorUnderHero();
-  if (lobbyHintLock && door === lobbyHintLock) return;
-  lobbyHintLock = "";
+  const atDungeon = door === "dungeon";
+  els.floorGate.hidden = !atDungeon;
   els.lobbyHint.textContent = door === "forge"
     ? "Space · 대장간"
     : door === "shop"
       ? "Space · 상점"
-      : door === "dungeon"
-        ? "Space · 던전"
-        : "";
+      : "";
+  if (atDungeon) syncFloorUi();
 }
 
 function enterDoor(door) {
   if (door === "forge") showRoom("forge");
   else if (door === "shop") showRoom("shop");
-  else if (door === "dungeon") setLobbyHint("아직 열리지 않았다.", "dungeon");
+  else if (door === "dungeon") showRoom("dungeon");
 }
 
 let lobbyLast = 0;
@@ -841,6 +894,11 @@ function bind() {
     if (look) openInspect(look.dataset.stage, look.dataset.enhance, look.dataset.label);
   });
   els.inspect.addEventListener("click", closeInspect);
+  els.gateFloorDown.addEventListener("click", () => setSelectedFloor(selectedFloor - 1));
+  els.floorDown.addEventListener("click", () => setSelectedFloor(selectedFloor - 1));
+  els.gateFloorUp.addEventListener("click", () => setSelectedFloor(selectedFloor + 1));
+  els.floorUp.addEventListener("click", () => setSelectedFloor(selectedFloor + 1));
+  els.dungeonClose.addEventListener("click", closeRooms);
   els.leave.addEventListener("click", () => {
     audio.unlock();
     showRoom("lobby");
@@ -890,7 +948,7 @@ function bind() {
       if (!els.ceremony.hidden && skipHold) skipHold();
       else if (!els.modal.hidden) closeModal();
       else if (!els.inspect.hidden) closeInspect();
-      else if (!els.vault.hidden || !els.shop.hidden || !els.codex.hidden || !els.settings.hidden) closeRooms();
+      else if (!els.vault.hidden || !els.shop.hidden || !els.codex.hidden || !els.settings.hidden || !els.dungeon.hidden) closeRooms();
       return;
     }
     if (!els.intro.hidden) return;
@@ -913,7 +971,7 @@ function bind() {
       if (event.code === "Space") enterDoor(doorUnderHero());
       return;
     }
-    if (!els.shop.hidden || !els.vault.hidden || !els.codex.hidden || !els.settings.hidden || !els.modal.hidden) return;
+    if (!els.shop.hidden || !els.vault.hidden || !els.codex.hidden || !els.settings.hidden || !els.dungeon.hidden || !els.modal.hidden) return;
     if (event.code === "Space" && !typing && els.forge.hidden === false) {
       event.preventDefault();
       actEnhance();
@@ -935,6 +993,7 @@ function bind() {
 function boot() {
   audio = createAudio();
   sword = createSwordView($("sword"));
+  dungeonSword = createSwordView($("dungeon-sword"));
   particles = createParticles($("particles"));
   state = hydrate(loadRaw());
   audio.setVolume(state.volume);

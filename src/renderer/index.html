@@ -46,9 +46,37 @@
           <div class="door door-shop" data-door="shop"><span>상점</span></div>
           <div class="door door-dungeon" data-door="dungeon"><span>던전</span></div>
           <div class="hero" id="hero"></div>
+          <div class="floor-gate" id="floor-gate" hidden>
+            <button type="button" id="gate-floor-down" aria-label="이전 층">이전 층</button>
+            <strong id="gate-floor-label">1층</strong>
+            <button type="button" id="gate-floor-up" aria-label="다음 층">다음 층</button>
+            <p id="gate-floor-note"></p>
+          </div>
         </div>
         <div class="lobby-floor"></div>
       </div>
+
+      <section class="room dungeon-room" id="dungeon" hidden aria-label="던전">
+        <div class="room-head">
+          <div>
+            <h2 id="dungeon-title">1층</h2>
+            <p id="dungeon-lead">가져온 칼과 함께 들어왔다.</p>
+          </div>
+          <button type="button" class="text-btn" id="dungeon-close">로비로</button>
+        </div>
+        <div class="dungeon-body">
+          <div>
+            <div class="floor-step">
+              <button type="button" id="floor-down" aria-label="이전 층">이전 층</button>
+              <strong id="floor-label">1층</strong>
+              <button type="button" id="floor-up" aria-label="다음 층">다음 층</button>
+            </div>
+            <p class="floor-note" id="floor-note"></p>
+            <p class="dungeon-wait">이 층의 싸움은 아직 없다. 들어온 층만 정해 둔다.</p>
+          </div>
+          <div id="dungeon-sword" class="dungeon-sword"></div>
+        </div>
+      </section>
 
       <div class="workspace" id="forge" hidden>
         <section class="niche" aria-label="현재 칼">
