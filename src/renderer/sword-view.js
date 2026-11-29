@@ -32,8 +32,16 @@ export function paintSword(root, stageIndex, enhance = 0) {
     (float || root).appendChild(img);
   }
   const next = `./sprites/${stage.id}.png`;
+  img.onload = () => fitSprite(img);
   if (!img.getAttribute("src")?.endsWith(`/${stage.id}.png`)) img.src = next;
+  else if (img.complete) fitSprite(img);
   applyStage(root, stage, enhance);
+}
+
+// 작은 픽셀 검은 칸을 살려 확대하고, 크게 잘라 넣은 검은 화면 크기에 맞춰 줄인다.
+function fitSprite(img) {
+  const painted = img.naturalWidth > 280 || img.naturalHeight > 280;
+  img.style.imageRendering = painted ? "auto" : "pixelated";
 }
 
 export function createSwordView(root) {
