@@ -27,14 +27,14 @@
 import { STAGE_COUNT, MAX_ENHANCE } from "./stages.js";
 
 /** 축복의 룬 1레벨당 성공 확률. 실패에서 먼저 가져온다. */
-export const BLESSING_PER_LEVEL = 0.02;
+export const BLESSING_PER_LEVEL = 0.015;
 /** 안정 룬 1레벨당 파괴 확률 감소. 줄어든 몫은 실패가 된다. */
-export const STABILITY_PER_LEVEL = 0.025;
+export const STABILITY_PER_LEVEL = 0.02;
 /**
  * 도약의 룬 1레벨당 대성공 확률.
  * 성공·실패·파괴와 따로 굴린다. +5에서 진화에 성공했을 때만 본다.
  */
-export const GREAT_PER_LEVEL = 0.04;
+export const GREAT_PER_LEVEL = 0.03;
 
 const BP = 10000;
 const BLESSING_BP = Math.round(BLESSING_PER_LEVEL * BP);
