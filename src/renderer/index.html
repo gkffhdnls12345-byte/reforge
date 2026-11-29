@@ -75,6 +75,12 @@
 
       <div class="workspace" id="forge" hidden>
         <section class="niche" aria-label="현재 칼">
+          <div class="niche-frame" aria-hidden="true">
+            <img class="edge edge-top" src="./frames/edge-top.png" alt="">
+            <img class="edge edge-bottom" src="./frames/edge-top.png" alt="">
+            <img class="edge edge-left" src="./frames/edge-side.png" alt="">
+            <img class="edge edge-right" src="./frames/edge-side.png" alt="">
+          </div>
           <div class="niche-stage">
             <div class="watermark" id="watermark">01</div>
             <canvas id="particles"></canvas>
@@ -109,6 +115,7 @@
               <strong id="odd-destroy">—</strong>
             </div>
             <div class="odd guard-odd" id="guard-line">
+              <img class="guard-frame" src="./frames/guard-frame.png" alt="">
               <span>수호</span>
               <strong id="guard-count">0</strong>
             </div>
@@ -132,10 +139,12 @@
           </div>
           <p class="note" id="note" hidden></p>
 
-          <div class="log-head">
-            <h3>대장간 일지</h3>
+          <div class="log-well">
+            <div class="log-head">
+              <h3>대장간 일지</h3>
+            </div>
+            <ol class="log" id="log"></ol>
           </div>
-          <ol class="log" id="log"></ol>
           <p class="hints">Space 강화 · S 상점 · B 보관함 · A 도감</p>
         </section>
       </div>

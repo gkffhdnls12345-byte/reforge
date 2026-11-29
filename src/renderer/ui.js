@@ -570,7 +570,6 @@ function paintCodex(view = getView(state)) {
         <div class="codex-copy">
           <h3>${name}</h3>
           <p>${entry.stageLabel}</p>
-          <p>${escapeHtml(entry.epithet)}</p>
         </div>
       </article>`;
   }).join("");
