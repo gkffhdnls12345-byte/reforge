@@ -24,8 +24,8 @@ import { sellPrice, enhanceCost, baseSellPrice, formatGold, formatGoldExact } fr
 import { ADDONS, addonById, emptyAddonLevels, nextAddonCost, addonEffectText } from "./addons.js";
 import { eulReul, eunNeun, iGa } from "./korean.js";
 
-export const START_GOLD = 1500;
-export const SAVE_VERSION = 1;
+export const START_GOLD = 80;
+export const SAVE_VERSION = 2;
 /** 마음에 드는 칼을 넣어 두는 칸. 가득 차면 하나를 팔거나 꺼내야 한다. */
 export const VAULT_LIMIT = 8;
 const LOG_LIMIT = 30;
@@ -248,6 +248,13 @@ export function hydrate(raw) {
       state.stats[key] = clampInt(raw.stats[key], 0, Number.MAX_SAFE_INTEGER);
     }
   }
+  // 단위를 두 자리 줄이기 전 세이브다. 가진 골드도 가격과 같이 100으로 나누고 버린다.
+  if (clampInt(raw.version, 0, 99) < 2) {
+    state.gold = Math.floor(state.gold / 100);
+    state.stats.goldEarned = Math.floor(state.stats.goldEarned / 100);
+    state.stats.goldSpent = Math.floor(state.stats.goldSpent / 100);
+  }
+  state.version = SAVE_VERSION;
   state.stats.bestStage = clampInt(state.stats.bestStage, 0, STAGE_COUNT - 1);
   state.stats.bestEnhance = clampInt(state.stats.bestEnhance, 0, MAX_ENHANCE);
 
