@@ -84,15 +84,15 @@
             </div>
             <div id="cracks" class="cracks" hidden></div>
           </div>
-          <p class="lore" id="lore"></p>
+          <p class="lore" id="lore" hidden></p>
         </section>
 
         <section class="dossier" aria-label="강화">
-          <p class="eyebrow" id="stage-label">1단계</p>
+          <p class="eyebrow" id="stage-label" hidden>1단계</p>
           <h2 id="sword-name"><span id="name-text">녹슨 단검</span> <span id="plus">+0</span></h2>
-          <p class="epithet" id="epithet"></p>
+          <p class="epithet" id="epithet" hidden></p>
           <div class="pips" id="pips" aria-hidden="true"></div>
-          <p class="next" id="next"></p>
+          <p class="next" id="next" hidden></p>
           <p class="great-line" id="great-line" hidden></p>
 
           <div class="odds" id="odds">
@@ -107,6 +107,10 @@
             <div class="odd destroy">
               <span>파괴</span>
               <strong id="odd-destroy">—</strong>
+            </div>
+            <div class="odd guard-odd" id="guard-line">
+              <span>수호</span>
+              <strong id="guard-count">0</strong>
             </div>
           </div>
           <div class="bar" id="bar" aria-hidden="true">
@@ -126,8 +130,7 @@
               <small id="sell-price"></small>
             </button>
           </div>
-          <p class="note" id="note"></p>
-          <p class="guard-line" id="guard-line"></p>
+          <p class="note" id="note" hidden></p>
 
           <div class="log-head">
             <h3>대장간 일지</h3>

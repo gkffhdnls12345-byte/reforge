@@ -71,6 +71,7 @@ const els = {
   sellPrice: $("sell-price"),
   note: $("note"),
   guard: $("guard-line"),
+  guardCount: $("guard-count"),
   log: $("log"),
   addons: $("addons"),
   forge: $("forge"),
@@ -244,13 +245,13 @@ function render() {
   els.sell.title = view.canSell ? view.priceExact : "";
 
   if (view.maxCharges <= 0) {
-    els.guard.textContent = "수호의 부적 없음. 파괴를 막을 수 없다.";
+    els.guardCount.textContent = "없음";
     els.guard.classList.remove("is-empty");
   } else if (view.charges <= 0) {
-    els.guard.textContent = `수호 0 / ${view.maxCharges} · 부적이 모두 깨졌다. 칼을 새로 받으면 회복된다.`;
+    els.guardCount.textContent = `0/${view.maxCharges}`;
     els.guard.classList.add("is-empty");
   } else {
-    els.guard.textContent = `수호 ${view.charges} / ${view.maxCharges} · 다음 파괴를 막아 준다.`;
+    els.guardCount.textContent = `${view.charges}/${view.maxCharges}`;
     els.guard.classList.remove("is-empty");
   }
 
