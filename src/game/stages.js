@@ -6,7 +6,7 @@
  * 테스트가 세 표의 길이가 같은지 확인한다.
  *
  * variant 는 렌더러가 실루엣을 고를 때 쓴다. 색은 여기서만 정의한다.
- * 용비늘검부터는 실루엣이 단계마다 더 복잡해진다.
+ * 11단계부터는 실루엣이 단계마다 더 복잡해진다.
  * 40단계는 흰 날에 금 장식이 겹친 칼이다. 특정 그림의 외형을 따르지 않는다.
  */
 
@@ -57,8 +57,8 @@ export const STAGES = [
   },
   {
     id: "steel",
-    name: "제련된 강철검",
-    short: "강철검",
+    name: "재련된 강철검",
+    short: "재련된 강철검",
     epithet: "불순물을 걷어낸 강철",
     lore: "두드린 만큼 날이 얇아졌다. 홈이 검신 한가운데를 지난다.",
     variant: "steel",
@@ -79,7 +79,7 @@ export const STAGES = [
   {
     id: "saber",
     name: "보초의 도",
-    short: "보초도",
+    short: "보초의 도",
     epithet: "한쪽으로 기운 날",
     lore: "날이 바깥으로 휘었다. 성문 앞에서 오래 선 칼이다.",
     variant: "saber",
@@ -100,7 +100,7 @@ export const STAGES = [
   {
     id: "knight",
     name: "기사단의 장검",
-    short: "기사단검",
+    short: "기사단의 장검",
     epithet: "전장의 규격",
     lore: "십자 가드 끝이 밖으로 벌어졌다. 한가운데에 푸른 돌이 있다.",
     variant: "knight",
@@ -141,8 +141,8 @@ export const STAGES = [
   },
   {
     id: "mystic",
-    name: "마력 깃든 검",
-    short: "마력검",
+    name: "의식의 검",
+    short: "의식의 검",
     epithet: "날이 낮게 웅웅거린다",
     lore: "검신에 마름모 구멍이 뚫려 있다. 빈 대장간에서도 칼이 혼자 운다.",
     variant: "mystic",
@@ -162,8 +162,8 @@ export const STAGES = [
   },
   {
     id: "ritual",
-    name: "의식의 검",
-    short: "의식검",
+    name: "왕관의 검",
+    short: "왕관의 검",
     epithet: "제단 위에 놓이던 칼",
     lore: "날이 뿌리에서 넓다. 가드에는 고리가 두 개 겹쳐 있다.",
     variant: "ritual",
@@ -183,8 +183,8 @@ export const STAGES = [
   },
   {
     id: "abyss",
-    name: "심연을 베는 검",
-    short: "심연검",
+    name: "거울날 검",
+    short: "거울날 검",
     epithet: "빛이 칼날 앞에서 꺾인다",
     lore: "한쪽 가드만 길게 내려와 있다. 가까이 두면 촛불이 잦아든다.",
     variant: "abyss",
@@ -204,8 +204,8 @@ export const STAGES = [
   },
   {
     id: "fang",
-    name: "화룡의 송곳니",
-    short: "화룡검",
+    name: "유리검",
+    short: "유리검",
     epithet: "뿌리는 굵고 끝은 송곳니",
     lore: "화룡의 이빨을 통째로 자루에 물렸다. 안쪽 곡선을 따라 불이 남아 있다.",
     variant: "fang",
@@ -225,8 +225,8 @@ export const STAGES = [
   },
   {
     id: "scale",
-    name: "용비늘 장검",
-    short: "용비늘검",
+    name: "왕의 검",
+    short: "왕의 검",
     epithet: "겹겹이 남은 비늘",
     lore: "검신에 비늘이 겹쳐 새겨져 있다. 가장자리만 아직 뜨겁다.",
     variant: "scale",
@@ -246,8 +246,8 @@ export const STAGES = [
   },
   {
     id: "holy",
-    name: "새벽의 성검",
-    short: "새벽 성검",
+    name: "수호자의 검",
+    short: "수호자의 검",
     epithet: "밤이 끝나면 날이 빛난다",
     lore: "아직 장식은 적다. 어두운 벽이 칼 앞에서만 옅어진다.",
     variant: "holy",
@@ -267,8 +267,8 @@ export const STAGES = [
   },
   {
     id: "cathedral",
-    name: "성소의 대검",
-    short: "성소검",
+    name: "서광의 장검",
+    short: "서광의 장검",
     epithet: "넓은 날에 박힌 돌",
     lore: "날이 넓고, 가드 양끝에 돌이 하나씩 박혀 있다.",
     variant: "cathedral",
@@ -288,8 +288,8 @@ export const STAGES = [
   },
   {
     id: "crown",
-    name: "왕관의 검",
-    short: "왕관검",
+    name: "새벽의 성검",
+    short: "새벽의 성검",
     epithet: "자루 끝이 왕좌를 닮았다",
     lore: "포멜이 작은 왕관이다. 칼보다 그 자리가 먼저 보인다.",
     variant: "crown",
@@ -309,8 +309,8 @@ export const STAGES = [
   },
   {
     id: "measure",
-    name: "작열검",
-    short: "작열검",
+    name: "성좌의 검",
+    short: "성좌의 검",
     epithet: "날이 스스로 달아 있다",
     lore: "검신이 석양처럼 붉다. 가드 틈으로 열기가 새어 나온다.",
     variant: "measure",
@@ -330,8 +330,8 @@ export const STAGES = [
   },
   {
     id: "star",
-    name: "성좌의 검",
-    short: "성좌검",
+    name: "화룡의 송곳니",
+    short: "화룡의 송곳니",
     epithet: "검신에 별이 박혀 있다",
     lore: "가드가 네 뿔의 별이다. 날 위에도 작은 별이 세 개 있다.",
     variant: "star",
@@ -351,8 +351,8 @@ export const STAGES = [
   },
   {
     id: "storm",
-    name: "뇌전의 검",
-    short: "뇌전검",
+    name: "용 비늘 장검",
+    short: "용 비늘 장검",
     epithet: "날이 번개처럼 꺾인다",
     lore: "검신이 각진 번개로 이어진다. 굽은 물결은 없다.",
     variant: "storm",
@@ -372,8 +372,8 @@ export const STAGES = [
   },
   {
     id: "mirror",
-    name: "거울날 검",
-    short: "거울검",
+    name: "작열검",
+    short: "작열검",
     epithet: "장식을 덜어 낸 거울",
     lore: "검신이 넓고 매끈하다. 장식은 일부러 적게 남겼다.",
     variant: "mirror",
@@ -393,8 +393,8 @@ export const STAGES = [
   },
   {
     id: "glass",
-    name: "유리날 검",
-    short: "유리검",
+    name: "전설로 남은 검",
+    short: "전설로 남은 검",
     epithet: "날이 유리라 뒤가 비친다",
     lore: "긴 날의 속이 비어 있다. 검신 너머의 배경이 그대로 보인다.",
     variant: "glass",
@@ -414,8 +414,8 @@ export const STAGES = [
   },
   {
     id: "divine",
-    name: "서광의 장검",
-    short: "서광검",
+    name: "흑요석의 단죄",
+    short: "흑요석의 단죄",
     epithet: "금빛이 날에 올라오기 시작했다",
     lore: "흰 날에 금 장식이 한 줄 올라와 있다. 아직 끝이 아니다.",
     variant: "divine",
@@ -435,8 +435,8 @@ export const STAGES = [
   },
   {
     id: "eclipse",
-    name: "월식을 담은 검",
-    short: "월식검",
+    name: "음속",
+    short: "음속",
     epithet: "빈 달 안에 작은 빛이 있다",
     lore: "검신 한가운데가 비어 있고, 그 안에 작게 빛나는 구가 떠 있다.",
     variant: "eclipse",
@@ -456,8 +456,8 @@ export const STAGES = [
   },
   {
     id: "frost",
-    name: "서리꽃 대검",
-    short: "서리검",
+    name: "만조",
+    short: "만조",
     epithet: "날이 고드름으로 얼어 있다",
     lore: "끝으로 갈수록 가늘어지고, 가장자리에서 작은 고드름이 돋아 있다.",
     variant: "frost",
@@ -477,8 +477,8 @@ export const STAGES = [
   },
   {
     id: "tide",
-    name: "밀려오는 만조검",
-    short: "만조검",
+    name: "심해",
+    short: "심해",
     epithet: "끝이 파도처럼 굽었다",
     lore: "검신이 앞으로 휘어 있다. 가드 아래에는 물결이 한 겹 더 있다.",
     variant: "tide",
@@ -498,8 +498,8 @@ export const STAGES = [
   },
   {
     id: "obsidian",
-    name: "흑요석의 단죄",
-    short: "흑요검",
+    name: "뇌전검",
+    short: "뇌전검",
     epithet: "검은 날에 붉은 돌",
     lore: "날이 넓고 검다. 가드 한가운데의 돌만 피처럼 붉다.",
     variant: "obsidian",
@@ -519,8 +519,8 @@ export const STAGES = [
   },
   {
     id: "plume",
-    name: "쾌속검",
-    short: "쾌속검",
+    name: "서리의 꽃",
+    short: "서리의 꽃",
     epithet: "날이 바람보다 얇다",
     lore: "검신이 가늘고 길다. 가드가 뒤로 누워 있어 빠지는 손이 가볍다.",
     variant: "plume",
@@ -540,8 +540,8 @@ export const STAGES = [
   },
   {
     id: "trench",
-    name: "해구를 가르는 검",
-    short: "해구검",
+    name: "월식",
+    short: "월식",
     epithet: "가드 아래에 갈고리가 있다",
     lore: "날 아래쪽이 바깥으로 꺾여 있다. 깊은 물에서 끌어올리듯 생겼다.",
     variant: "trench",
@@ -561,8 +561,8 @@ export const STAGES = [
   },
   {
     id: "seal",
-    name: "봉인된 대검",
-    short: "봉인검",
+    name: "일식",
+    short: "일식",
     epithet: "자물쇠가 날을 물고 있다",
     lore: "검신 한가운데에 자물쇠가 물려 있다. 고리와 열쇠 구멍이 그대로 보인다.",
     variant: "seal",
@@ -582,8 +582,8 @@ export const STAGES = [
   },
   {
     id: "twin",
-    name: "나란히 선 쌍검",
-    short: "쌍성검",
+    name: "성역 수호자",
+    short: "성역 수호자",
     epithet: "날이 둘로 갈라져 있다",
     lore: "하나의 자루에서 가는 날 두 개가 나란히 올라간다.",
     variant: "twin",
@@ -603,8 +603,8 @@ export const STAGES = [
   },
   {
     id: "legend",
-    name: "전설로 남은 검",
-    short: "전설검",
+    name: "백야",
+    short: "백야",
     epithet: "이름이 이야기보다 길다",
     lore: "검신 전체가 금빛이다. 홈은 갈매기 모양으로 겹쳐 있다.",
     variant: "legend",
@@ -624,8 +624,8 @@ export const STAGES = [
   },
   {
     id: "night",
-    name: "백야에 선 검",
-    short: "백야검",
+    name: "공간절단기",
+    short: "공간절단기",
     epithet: "흰 날에 검은 줄이 흐른다",
     lore: "낮은 밝고, 검신만 밤의 줄이 가로지른다.",
     variant: "night",
@@ -645,8 +645,8 @@ export const STAGES = [
   },
   {
     id: "drake",
-    name: "용의 심장을 품은 검",
-    short: "심검",
+    name: "영혼검",
+    short: "영혼검",
     epithet: "가드 한가운데가 뛰는 듯하다",
     lore: "비늘이 용비늘검보다 촘촘하다. 가드의 붉은 돌이 심장처럼 앉아 있다.",
     variant: "drake",
@@ -666,8 +666,8 @@ export const STAGES = [
   },
   {
     id: "chapel",
-    name: "성역을 가른 대검",
-    short: "성역검",
+    name: "백야 개척",
+    short: "백야 개척",
     epithet: "날 위에 성당의 창이 있다",
     lore: "가늘고 긴 날이다. 위쪽에 색유리 창이 둥글게 박혀 있다.",
     variant: "chapel",
@@ -687,8 +687,8 @@ export const STAGES = [
   },
   {
     id: "hour",
-    name: "공간검",
-    short: "공간검",
+    name: "제왕의 검",
+    short: "제왕의 검",
     epithet: "날 한가운데가 비어 있다",
     lore: "검신 가운데가 갈라져 빈 틈이 있다. 그 너머가 다른 자리처럼 보인다.",
     variant: "hour",
@@ -708,8 +708,8 @@ export const STAGES = [
   },
   {
     id: "throne",
-    name: "왕좌 앞의 대검",
-    short: "옥좌검",
+    name: "심연절단자",
+    short: "심연절단자",
     epithet: "검은 석판 같은 대검",
     lore: "끝이 뭉툭한 검은 석판이다. 한가운데 붉은 금줄이 왕좌까지 내려간다.",
     variant: "throne",
@@ -729,8 +729,8 @@ export const STAGES = [
   },
   {
     id: "galaxy",
-    name: "은하를 가둔 검",
-    short: "은하검",
+    name: "무명검",
+    short: "무명검",
     epithet: "날에 별점이 흩어져 있다",
     lore: "가는 날에 작은 별이 여럿 박혀 있다. 가드는 한 바퀴 감긴 고리다.",
     variant: "galaxy",
@@ -750,8 +750,8 @@ export const STAGES = [
   },
   {
     id: "solar",
-    name: "해를 삼킨 검",
-    short: "태양검",
+    name: "계약의 장검",
+    short: "계약의 장검",
     epithet: "빈 날 안에 해가 탄다",
     lore: "검신 가운데가 비어 있고, 그 안에서 해가 타오른다.",
     variant: "solar",
@@ -771,8 +771,8 @@ export const STAGES = [
   },
   {
     id: "unnamed",
-    name: "이름이 지워진 검",
-    short: "무명검",
+    name: "봉인된 대검",
+    short: "봉인된 대검",
     epithet: "한쪽 가드만 길게 남았다",
     lore: "좌우가 같지 않다. 긴 가드 한쪽과, 짧게 잘린 반대쪽이 함께 있다.",
     variant: "unnamed",
@@ -792,8 +792,8 @@ export const STAGES = [
   },
   {
     id: "pact",
-    name: "계약이 새겨진 검",
-    short: "계약검",
+    name: "하늘을 가른 검",
+    short: "하늘을 가른 검",
     epithet: "자루에 고리가 걸려 있다",
     lore: "검신에 도장이 있고, 손잡이 옆에는 사슬 고리가 세 개 매달려 있다.",
     variant: "pact",
@@ -813,8 +813,8 @@ export const STAGES = [
   },
   {
     id: "rift",
-    name: "하늘이 갈라진 검",
-    short: "열검",
+    name: "은하를 가둔 검",
+    short: "은하를 가둔 검",
     epithet: "날이 가운데서 벌어져 있다",
     lore: "검신 한가운데가 검은 틈이다. 그 틈 양옆으로 흰 날이 남아 있다.",
     variant: "rift",
@@ -834,8 +834,8 @@ export const STAGES = [
   },
   {
     id: "close",
-    name: "세계를 닫는 검",
-    short: "폐계검",
+    name: "신살검",
+    short: "신살검",
     epithet: "이제 위가 없다",
     lore: "흰 날에 금 장식이 겹겹이 올라와 있다. 판매가는 6,000만 골드. 더 위는 없다.",
     variant: "close",
