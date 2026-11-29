@@ -313,6 +313,9 @@ button:focus-visible,
 .sword-float {
   width: min(340px, 78%);
   height: min(560px, 92%);
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
   animation: float 5.2s ease-in-out infinite;
 }
 
