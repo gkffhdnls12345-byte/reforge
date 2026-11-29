@@ -18,18 +18,7 @@
 
     <div id="app" class="app" hidden>
       <header class="top">
-        <div class="brand">
-          <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
-            <rect x="2" y="2" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
-            <path d="M24 7 L28 16 L26 32 L24 36 L22 32 L20 16 Z" fill="currentColor"></path>
-            <path d="M14 33 H34" stroke="currentColor" stroke-width="2"></path>
-            <path d="M24 36 V42" stroke="currentColor" stroke-width="2"></path>
-          </svg>
-          <div>
-            <h1>강화 게임</h1>
-            <p>한 자루가 전설이 될 때까지</p>
-          </div>
-        </div>
+        <button type="button" class="leave" id="leave" hidden>나가기</button>
         <p class="lifetime" id="lifetime"></p>
         <div class="plaque" id="plaque">
           <span>보유 골드</span>
@@ -50,7 +39,18 @@
         </button>
       </header>
 
-      <div class="workspace" id="forge">
+      <div class="lobby" id="lobby">
+        <div class="lobby-stage" id="lobby-stage">
+          <p class="lobby-hint" id="lobby-hint"></p>
+          <div class="door door-forge" data-door="forge"><span>대장간</span></div>
+          <div class="door door-shop" data-door="shop"><span>상점</span></div>
+          <div class="door door-dungeon" data-door="dungeon"><span>던전</span></div>
+          <div class="hero" id="hero"></div>
+        </div>
+        <div class="lobby-floor"></div>
+      </div>
+
+      <div class="workspace" id="forge" hidden>
         <section class="niche" aria-label="현재 칼">
           <div class="niche-stage">
             <div class="watermark" id="watermark">01</div>

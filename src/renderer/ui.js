@@ -72,6 +72,11 @@ const els = {
   log: $("log"),
   addons: $("addons"),
   forge: $("forge"),
+  lobby: $("lobby"),
+  lobbyStage: $("lobby-stage"),
+  lobbyHint: $("lobby-hint"),
+  hero: $("hero"),
+  leave: $("leave"),
   shop: $("shop"),
   shopClose: $("shop-close"),
   tabAddon: $("tab-addon"),
@@ -118,6 +123,10 @@ let state;
 let audio;
 let sword;
 let particles;
+let home = "lobby";
+const keys = { left: false, right: false, up: false, down: false };
+const hero = { x: 0, y: 0, vy: 0, placed: false };
+let lobbyHintLock = "";
 let busy = false;
 let playToken = 0;
 let skipHold = null;
@@ -617,12 +626,21 @@ function setShopTab(tab) {
 }
 
 function showRoom(name) {
-  const next = name === "forge" ? "forge" : name;
+  const next = name;
+  if (next === "lobby" || next === "forge") home = next;
+  els.lobby.hidden = next !== "lobby";
   els.forge.hidden = next !== "forge";
   els.shop.hidden = next !== "shop";
   els.vault.hidden = next !== "vault";
   els.codex.hidden = next !== "codex";
   els.settings.hidden = next !== "settings";
+  els.app.classList.toggle("in-lobby", next === "lobby");
+  els.leave.hidden = next === "lobby";
+  const back = home === "lobby" ? "로비로" : "대장간으로";
+  els.shopClose.textContent = back;
+  els.vaultClose.textContent = back;
+  els.codexClose.textContent = back;
+  els.settingsClose.textContent = back;
   els.vaultOpen.setAttribute("aria-expanded", next === "vault" ? "true" : "false");
   els.codexOpen.setAttribute("aria-expanded", next === "codex" ? "true" : "false");
   els.settingsOpen.setAttribute("aria-expanded", next === "settings" ? "true" : "false");
@@ -631,6 +649,7 @@ function showRoom(name) {
   if (next === "vault") els.vaultClose.focus();
   if (next === "codex") els.codexClose.focus();
   if (next === "settings") els.settingsClose.focus();
+  if (next === "lobby" && document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
 function roomHidden(name) {
@@ -645,7 +664,105 @@ function toggleRoom(name) {
 }
 
 function closeRooms() {
-  showRoom("forge");
+  showRoom(home);
+}
+
+function lobbyOpen() {
+  return !els.lobby.hidden && els.intro.hidden && els.modal.hidden && els.ceremony.hidden;
+}
+
+function heroSize(stage) {
+  const standH = stage.height * 0.383;
+  const crouch = keys.down && hero.y <= 0;
+  return { w: stage.width * 0.0667, h: crouch ? standH * 0.5 : standH };
+}
+
+function placeHero() {
+  const stage = els.lobbyStage.getBoundingClientRect();
+  if (stage.width < 2 || stage.height < 2) return;
+  const size = heroSize(stage);
+  if (!hero.placed) {
+    hero.x = stage.width * 0.6161;
+    hero.y = 0;
+    hero.vy = 0;
+    hero.placed = true;
+  }
+  hero.x = Math.max(0, Math.min(stage.width - size.w, hero.x));
+  els.hero.style.width = `${size.w}px`;
+  els.hero.style.height = `${size.h}px`;
+  els.hero.style.left = `${hero.x}px`;
+  els.hero.style.bottom = `${hero.y}px`;
+}
+
+function doorUnderHero() {
+  const heroBox = els.hero.getBoundingClientRect();
+  let best = "";
+  let bestOverlap = 0;
+  for (const door of els.lobbyStage.querySelectorAll("[data-door]")) {
+    const box = door.getBoundingClientRect();
+    const overlap = Math.min(heroBox.right, box.right) - Math.max(heroBox.left, box.left);
+    if (overlap > bestOverlap) {
+      bestOverlap = overlap;
+      best = door.dataset.door;
+    }
+  }
+  return bestOverlap > 8 ? best : "";
+}
+
+function setLobbyHint(text, lock) {
+  lobbyHintLock = lock || "";
+  els.lobbyHint.textContent = text;
+}
+
+function refreshLobbyHint() {
+  const door = doorUnderHero();
+  if (lobbyHintLock && door === lobbyHintLock) return;
+  lobbyHintLock = "";
+  els.lobbyHint.textContent = door === "forge"
+    ? "Space · 대장간"
+    : door === "shop"
+      ? "Space · 상점"
+      : door === "dungeon"
+        ? "Space · 던전"
+        : "";
+}
+
+function enterDoor(door) {
+  if (door === "forge") showRoom("forge");
+  else if (door === "shop") showRoom("shop");
+  else if (door === "dungeon") setLobbyHint("아직 열리지 않았다.", "dungeon");
+}
+
+let lobbyLast = 0;
+function lobbyFrame(now) {
+  requestAnimationFrame(lobbyFrame);
+  const dt = Math.min(0.034, lobbyLast ? (now - lobbyLast) / 1000 : 0);
+  lobbyLast = now;
+  if (!lobbyOpen()) return;
+  const stage = els.lobbyStage.getBoundingClientRect();
+  if (stage.width < 2) return;
+  const speed = stage.width * 0.42;
+  if (keys.left) hero.x -= speed * dt;
+  if (keys.right) hero.x += speed * dt;
+  const gravity = stage.height * 3.4;
+  if (hero.y > 0 || hero.vy > 0) {
+    hero.vy -= gravity * dt;
+    hero.y += hero.vy * dt;
+    if (hero.y <= 0) {
+      hero.y = 0;
+      hero.vy = 0;
+    }
+  }
+  placeHero();
+  refreshLobbyHint();
+}
+
+function trackMoveKey(event, down) {
+  if (event.code === "ArrowLeft") keys.left = down;
+  if (event.code === "ArrowRight") keys.right = down;
+  if (event.code === "ArrowUp") keys.up = down;
+  if (event.code === "ArrowDown") keys.down = down;
+  if (!down && event.code === "ArrowDown") placeHero();
 }
 
 function openInspect(stageIndex, enhance, label) {
@@ -724,6 +841,10 @@ function bind() {
     if (look) openInspect(look.dataset.stage, look.dataset.enhance, look.dataset.label);
   });
   els.inspect.addEventListener("click", closeInspect);
+  els.leave.addEventListener("click", () => {
+    audio.unlock();
+    showRoom("lobby");
+  });
   els.shopClose.addEventListener("click", closeRooms);
   els.tabAddon.addEventListener("click", () => setShopTab("addon"));
   els.tabItem.addEventListener("click", () => setShopTab("item"));
@@ -750,7 +871,16 @@ function bind() {
   });
 
   window.addEventListener("keydown", (event) => {
+    trackMoveKey(event, true);
+    if (!els.lobby.hidden && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(event.code)) {
+      event.preventDefault();
+    }
     if (event.repeat) return;
+    if (event.code === "ArrowUp" && lobbyOpen() && hero.y <= 0) {
+      const stage = els.lobbyStage.getBoundingClientRect();
+      hero.vy = stage.height * 1.2;
+      return;
+    }
     if (event.code === "Space" && !els.ceremony.hidden) {
       event.preventDefault();
       if (skipHold) skipHold();
@@ -779,11 +909,24 @@ function bind() {
       else actSell();
       return;
     }
+    if (!els.lobby.hidden) {
+      if (event.code === "Space") enterDoor(doorUnderHero());
+      return;
+    }
     if (!els.shop.hidden || !els.vault.hidden || !els.codex.hidden || !els.settings.hidden || !els.modal.hidden) return;
-    if (event.code === "Space" && !typing) {
+    if (event.code === "Space" && !typing && els.forge.hidden === false) {
       event.preventDefault();
       actEnhance();
     }
+  });
+  window.addEventListener("keyup", (event) => {
+    trackMoveKey(event, false);
+  });
+  window.addEventListener("blur", () => {
+    keys.left = false;
+    keys.right = false;
+    keys.up = false;
+    keys.down = false;
   });
 
   window.addEventListener("beforeunload", persist);
@@ -797,8 +940,10 @@ function boot() {
   audio.setVolume(state.volume);
   persist();
   bind();
+  requestAnimationFrame(lobbyFrame);
   els.introTitle.textContent = `녹슨 단검 한 자루. 주머니에는 ${formatGold(START_GOLD).replace(" G", "")} 골드.`;
   render();
+  showRoom("lobby");
   els.boot.hidden = true;
   els.app.hidden = false;
   if (!state.introSeen) {
