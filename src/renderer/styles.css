@@ -124,33 +124,40 @@ button:focus-visible,
   grid-column: 1;
   grid-row: 2;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
   position: relative;
   z-index: 2;
 }
 
 .lobby-stage {
   position: relative;
-  flex: 885 1 0;
-  min-height: 0;
+  aspect-ratio: 2 / 1;
+  width: min(100cqw, calc(100cqh * 2));
+  max-height: 100%;
 }
 
-.lobby-floor {
-  flex: 54 0 0;
-  background: #905f49;
+.lobby-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
 }
 
 .lobby-hint {
   position: absolute;
-  top: 16px;
+  top: 4%;
   left: 0;
   right: 0;
   z-index: 3;
   margin: 0;
   text-align: center;
-  color: #3a2a22;
+  color: #f6e7c1;
+  text-shadow: 0 1px 2px #000, 0 0 10px #000;
   font-size: 15px;
   letter-spacing: 0.08em;
   pointer-events: none;
@@ -162,37 +169,22 @@ button:focus-visible,
   bottom: 0;
 }
 
-.door span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 16px;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.9);
-  font-family: var(--serif);
-  font-size: 22px;
-  letter-spacing: 0.14em;
-}
-
 .door-forge {
-  left: 1.77%;
-  width: 32.14%;
-  height: 92.66%;
-  background: #762121;
+  left: 9.6%;
+  width: 8.2%;
+  height: 62%;
 }
 
 .door-shop {
-  left: 36.72%;
-  width: 23.07%;
-  height: 69.15%;
-  background: #5e2176;
+  left: 42%;
+  width: 12.5%;
+  height: 64%;
 }
 
 .door-dungeon {
-  left: 70.31%;
-  width: 27.97%;
-  height: 80%;
-  background: #337621;
+  left: 61%;
+  width: 23.5%;
+  height: 84%;
 }
 
 .hero {
@@ -205,8 +197,8 @@ button:focus-visible,
 .floor-gate {
   position: absolute;
   z-index: 4;
-  top: 52px;
-  right: 3.5%;
+  top: 8%;
+  left: 62%;
   display: flex;
   align-items: center;
   gap: 10px;

@@ -41,10 +41,11 @@
 
       <div class="lobby" id="lobby">
         <div class="lobby-stage" id="lobby-stage">
+          <img class="lobby-art" src="./lobby.png" alt="" />
           <p class="lobby-hint" id="lobby-hint"></p>
-          <div class="door door-forge" data-door="forge"><span>대장간</span></div>
-          <div class="door door-shop" data-door="shop"><span>상점</span></div>
-          <div class="door door-dungeon" data-door="dungeon"><span>던전</span></div>
+          <div class="door door-forge" data-door="forge"></div>
+          <div class="door door-shop" data-door="shop"></div>
+          <div class="door door-dungeon" data-door="dungeon"></div>
           <div class="hero" id="hero"></div>
           <div class="floor-gate" id="floor-gate" hidden>
             <button type="button" id="gate-floor-down" aria-label="이전 층">이전 층</button>
@@ -53,7 +54,6 @@
             <p id="gate-floor-note"></p>
           </div>
         </div>
-        <div class="lobby-floor"></div>
       </div>
 
       <section class="room dungeon-room" id="dungeon" hidden aria-label="던전">

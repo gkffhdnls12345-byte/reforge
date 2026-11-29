@@ -713,7 +713,7 @@ function placeHero() {
   if (stage.width < 2 || stage.height < 2) return;
   const size = heroSize(stage);
   if (!hero.placed) {
-    hero.x = stage.width * 0.6161;
+    hero.x = stage.width * 0.572 - size.w / 2;
     hero.y = 0;
     hero.vy = 0;
     hero.placed = true;
@@ -727,17 +727,12 @@ function placeHero() {
 
 function doorUnderHero() {
   const heroBox = els.hero.getBoundingClientRect();
-  let best = "";
-  let bestOverlap = 0;
+  const mid = (heroBox.left + heroBox.right) / 2;
   for (const door of els.lobbyStage.querySelectorAll("[data-door]")) {
     const box = door.getBoundingClientRect();
-    const overlap = Math.min(heroBox.right, box.right) - Math.max(heroBox.left, box.left);
-    if (overlap > bestOverlap) {
-      bestOverlap = overlap;
-      best = door.dataset.door;
-    }
+    if (mid >= box.left && mid <= box.right) return door.dataset.door;
   }
-  return bestOverlap > 8 ? best : "";
+  return "";
 }
 
 function floorNote(cap) {
