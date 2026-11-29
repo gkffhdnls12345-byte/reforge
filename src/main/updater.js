@@ -123,10 +123,10 @@ function readBody(res, { onProgress, signal, dest } = {}) {
   });
 }
 
-async function downloadToFile(url, dest, { headers, onProgress, signal, allowRedirect = true } = {}, hops = 0) {
+async function downloadToFile(url, dest, { headers, onProgress, signal, allowRedirect = true, timeoutMs } = {}, hops = 0) {
   aborted(signal);
   if (hops > 4) throw new Error("redirect");
-  const response = await requestOnce(url, { headers, signal });
+  const response = await requestOnce(url, { headers, signal, timeoutMs });
   const status = response.statusCode || 0;
   if (status >= 300 && status < 400) {
     response.resume();
@@ -293,6 +293,7 @@ async function fetchSnapshot(token, archivePath, signal) {
   await downloadToFile(tarballUrl(), archivePath, {
     headers,
     signal,
+    timeoutMs: 120000,
   });
 }
 

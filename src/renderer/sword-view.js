@@ -1,9 +1,12 @@
 /**
  * 칼은 단계 id와 같은 이름의 픽셀 스프라이트다.
  * 강화 빛은 CSS 변수로만 세진다.
+ * 같은 파일 이름이면 게임이 예전 그림을 붙잡고 있으므로, 그림을 바꿀 때마다 번호를 올린다.
  */
 
 import { STAGES } from "../game/stages.js";
+
+const SPRITE_REV = "73";
 
 function applyStage(root, stage, enhance) {
   root.style.setProperty("--blade", stage.blade);
@@ -31,10 +34,12 @@ export function paintSword(root, stageIndex, enhance = 0) {
     const float = root.querySelector(".sword-float");
     (float || root).appendChild(img);
   }
-  const next = `./sprites/${stage.id}.png`;
+  const next = `./sprites/${stage.id}.png?v=${SPRITE_REV}`;
   img.onload = () => fitSprite(img);
-  if (!img.getAttribute("src")?.endsWith(`/${stage.id}.png`)) img.src = next;
-  else if (img.complete) fitSprite(img);
+  if (img.dataset.sprite !== next) {
+    img.dataset.sprite = next;
+    img.src = next;
+  } else if (img.complete) fitSprite(img);
   applyStage(root, stage, enhance);
 }
 
