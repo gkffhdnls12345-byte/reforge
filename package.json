@@ -14,8 +14,6 @@
     "dist": "node scripts/write-revision.js && electron-builder --win zip"
   },
   "dependencies": {
-    "@fontsource/noto-sans-kr": "^5.3.1",
-    "@fontsource/noto-serif-kr": "^5.3.1",
     "electron-store": "^12.0.0",
     "tar": "^7.5.24"
   },
@@ -37,12 +35,14 @@
       "!**/*.map"
     ],
     "asar": true,
-    "asarUnpack": [
-      "node_modules/@fontsource/**"
-    ],
     "win": {
       "target": [
-        { "target": "zip", "arch": ["x64"] }
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "executableName": "강화 게임",
       "artifactName": "강화 게임.zip",

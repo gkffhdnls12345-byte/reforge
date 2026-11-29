@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "DOSIyagiBoldface";
+  src: url("./fonts/DOSIyagiBoldface.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
 :root {
   color-scheme: dark;
   --bg: #0c0b09;
@@ -13,8 +21,8 @@
   --danger: #ff7a68;
   --accent: #c4844a;
   --accent-deep: #5c2a1e;
-  --serif: "Noto Serif KR", "Batang", "Apple Myungjo", serif;
-  --sans: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --serif: "DOSIyagiBoldface", "Malgun Gothic", sans-serif;
+  --sans: "DOSIyagiBoldface", "Malgun Gothic", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -26,6 +34,8 @@ html, body {
 
 body {
   font-family: var(--sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
   color: var(--text);
   background:
     radial-gradient(980px 560px at 28% 40%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 68%),
@@ -303,7 +313,8 @@ button:focus-visible,
   color: var(--muted);
   font-size: 13px;
   text-align: right;
-  flex: 1;
+  flex: 1 1 220px;
+  min-width: min(100%, 220px);
 }
 
 .plaque {
