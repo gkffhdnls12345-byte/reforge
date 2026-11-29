@@ -24,7 +24,7 @@ import { sellPrice, enhanceCost, baseSellPrice, formatGold, formatGoldExact } fr
 import { ADDONS, addonById, emptyAddonLevels, nextAddonCost, addonEffectText } from "./addons.js";
 import { eulReul, eunNeun, iGa } from "./korean.js";
 
-export const START_GOLD = 80;
+export const START_GOLD = 400;
 export const SAVE_VERSION = 2;
 /** 마음에 드는 칼을 넣어 두는 칸. 가득 차면 하나를 팔거나 꺼내야 한다. */
 export const VAULT_LIMIT = 8;
